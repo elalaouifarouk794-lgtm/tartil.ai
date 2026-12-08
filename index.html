@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مراجعة الحفظ</title>
+<style>
+:root{color-scheme:light;--bg:#eef3f7;--box:#fff;--ink:#13293d;--main:#1b6ca8}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1b26;--box:#1a2a39;--ink:#e8f0f6;--main:#3d8fcc}}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
+main{max-width:640px;height:100%;margin:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+[hidden]{display:none!important}
+input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--main)}
+input{background:var(--box);color:var(--ink);min-width:0}
+button{background:var(--main);color:#fff;cursor:pointer}
+#auth{margin:auto;width:100%;display:grid;gap:10px}
+#chat{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#log{flex:1;min-height:0;overflow-y:auto}
+#log p{background:var(--box);padding:10px 14px;border-radius:12px;white-space:pre-wrap}
+#log p.me{background:var(--main);color:#fff}
+#send{display:flex;gap:8px}
+#text{flex:1}
+#log{font-size:28px;line-height:2.4}
+.w{color:transparent;border-bottom:2px dashed var(--main);margin-inline-end:8px;display:inline-block}
+.w.ok{color:var(--ink)}
+.w.miss{color:#d64545}
+</style>
+</head>
+<body>
+<main>
+  <form id="auth">
+    <h1>مرحبا بيك</h1>
+    <input id="email" type="email" placeholder="الإيمايل" required>
+    <input id="pass" type="password" placeholder="المودباس (6 حروف على الأقل)" minlength="6" required>
+    <button value="login">دخل (Log in)</button>
+    <button value="signup">صاوب كونط (Sign up)</button>
+    <small id="err" role="alert"></small>
+  </form>
+  <section id="chat" hidden>
+    <button id="out">خرج</button>
+    <label>رقم السورة (1 حتى 114) <input id="num" type="number" min="1" max="114" value="112"></label>
+    <button id="load">جيب السورة</button>
+    <div id="log"></div>
+    <p id="msg" role="status"></p>
+    <button id="mic">بدا القراية</button>
+    <button id="skip">بيّن الكلمة الجاية</button>
+  </section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// بدل هادي بالكونفيغ ديالك من Firebase Console
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID"
+};
+const auth = getAuth(initializeApp(firebaseConfig));
+const $ = id => document.getElementById(id);
+
+$("auth").onsubmit = async e => {
+  e.preventDefault();
+  const fn = e.submitter?.value === "signup" ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
+  $("err").textContent = "";
+  try { await fn(auth, $("email").value, $("pass").value); }
+  catch (x) { $("err").textContent = "ما صدقاتش: " + x.code; }
+};
+$("out").onclick = () => signOut(auth);
+onAuthStateChanged(auth, user => {
+  $("auth").hidden = !!user;
+  $("chat").hidden = !user;
+  rec?.stop();
+});
+
+let words = [], pos = 0, rec;
+const clean = w => w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\ufeff]/g, "")
+  .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
+
+$("load").onclick = async () => {
+  rec?.stop();
+  words = []; pos = 0;
+  $("log").replaceChildren();
+  $("msg").textContent = "كنجيب السورة...";
+  try {
+    const n = Number($("num").value);
+    const r = await fetch(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`);
+    const { data } = await r.json();
+    data.ayahs.forEach((ayah, i) => {
+      let list = ayah.text.trim().split(/\s+/);
+      if (i === 0 && n !== 1 && n !== 9 && clean(list[0]) === "بسم") list = list.slice(4);
+      for (const w of list.filter(clean)) {
+        const el = document.createElement("span");
+        el.className = "w";
+        el.textContent = w;
+        $("log").append(el);
+        words.push({ el, key: clean(w) });
+      }
+      $("log").append(`﴿${ayah.numberInSurah}﴾ `);
+    });
+    $("msg").textContent = data.name;
+  } catch { $("msg").textContent = "ما قدرتش نجيب السورة. شوف الكونيكسيون والرقم."; }
+};
+
+function check(spoken) {
+  for (const s of spoken.split(/\s+/).map(clean)) {
+    const hit = words.slice(pos, pos + 3).findIndex(w => w.key === s);
+    if (hit < 0) { $("msg").textContent = "سمعت: " + s; continue; }
+    words.slice(pos, pos + hit).forEach(w => w.el.classList.add("miss"));
+    words[pos + hit].el.classList.add("ok");
+    pos += hit + 1;
+  }
+}
+
+$("skip").onclick = () => words[pos++]?.el.classList.add("miss");
+
+$("mic").onclick = () => {
+  if (rec) return rec.stop();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return $("msg").textContent = "هاد المتصفح ما كيدعمش الصوت. جرب Chrome.";
+  if (!words.length) return $("msg").textContent = "جيب السورة هي اللولة.";
+  rec = new SR();
+  rec.lang = "ar-SA";
+  rec.continuous = true;
+  rec.onresult = e => {
+    for (let i = e.resultIndex; i < e.results.length; i++)
+      if (e.results[i].isFinal) check(e.results[i][0].transcript.trim());
+  };
+  rec.onerror = e => $("msg").textContent = "مشكل فالميكرو: " + e.error;
+  rec.onend = () => { rec = null; $("mic").textContent = "بدا القراية"; };
+  rec.start();
+  $("mic").textContent = "حبس";
+};
+</script>
+</body>
+</html>
