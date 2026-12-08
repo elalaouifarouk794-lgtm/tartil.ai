@@ -8,131 +8,100 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Top Progress & Loading Bar -->
+  <!-- شريط الشارجي / التحميل العلوي -->
   <div id="top-loader" class="top-loader" aria-hidden="true">
     <div id="top-loader-bar" class="top-loader-bar"></div>
   </div>
 
-  <!-- Toast Notification Container -->
+  <!-- رسائل التنبيه -->
   <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
 
   <div class="app-shell">
-    <!-- Sidebar Navigation (Desktop) / Drawer (Mobile) -->
+    <!-- القائمة الجانبية -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-header">
         <div class="brand">
-          <div class="brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 3L2 9l10 6 10-6-10-6z" />
-              <path d="M2 15l10 6 10-6" />
-              <path d="M12 15v6" />
-            </svg>
-          </div>
+          <div class="brand-icon" aria-hidden="true">📖</div>
           <div>
             <h1 class="brand-title">Quran AI</h1>
-            <span class="brand-subtitle" data-i18n="brandSubtitle">المصحف التفاعلي الذكي</span>
+            <span class="brand-subtitle">المصحف التفاعلي الذكي</span>
           </div>
         </div>
-        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close Menu">✕</button>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="إغلاق القائمة">✕</button>
       </div>
 
-      <!-- User Profile Card -->
-      <div class="profile-card">
-        <div class="profile-info">
-          <div id="user-avatar" class="avatar">ق</div>
-          <div class="profile-meta">
-            <strong id="user-display-name" data-i18n="guestUser">قارئ زائر</strong>
-            <span id="user-auth-status" class="status-pill" data-i18n="localMode">حفظ محلي</span>
-          </div>
-        </div>
-        <button id="open-auth-btn" class="btn btn-sm btn-outline" data-i18n="signInBtn">تسجيل الدخول</button>
-      </div>
-
-      <!-- Quick Stats Dashboard -->
+      <!-- إحصائيات القراءة والحفظ -->
       <div class="stats-grid">
         <div class="stat-box">
           <span class="stat-value" id="stat-verses-read">0</span>
-          <span class="stat-label" data-i18n="versesVerified">آية متقنة</span>
+          <span class="stat-label">آية متقنة</span>
         </div>
         <div class="stat-box">
           <span class="stat-value" id="stat-accuracy">100%</span>
-          <span class="stat-label" data-i18n="accuracyRate">دقة المطابقة</span>
+          <span class="stat-label">دقة المطابقة</span>
         </div>
         <div class="stat-box">
-          <span class="stat-value" id="stat-streak">1</span>
-          <span class="stat-label" data-i18n="dayStreak">أيام المتابعة</span>
+          <span class="stat-value" id="stat-words-count">0</span>
+          <span class="stat-label">كلمة صحيحة</span>
         </div>
       </div>
 
-      <!-- Navigation Links -->
+      <!-- التنقل -->
       <nav class="nav-menu">
         <button class="nav-item active" data-view="mushaf">
-          <span>📖</span> <span data-i18n="navMushaf">المصحف والتلاوة الحية</span>
+          <span>📖</span> <span>المصحف والتلاوة الحية</span>
         </button>
         <button class="nav-item" id="open-surah-modal-btn">
-          <span>📑</span> <span data-i18n="navIndex">فهرس السور (114)</span>
+          <span>📑</span> <span>فهرس السور (114)</span>
         </button>
         <button class="nav-item" data-view="revision">
-          <span>🧠</span> <span data-i18n="navRevision">جلسات المراجعة والحفظ</span>
-        </button>
-        <button class="nav-item" id="open-settings-btn">
-          <span>⚙️</span> <span data-i18n="navEngine">إعدادات محرك AI والصوت</span>
+          <span>🧠</span> <span>جلسات المراجعة والحفظ</span>
         </button>
       </nav>
 
-      <!-- Engine Connection Status Badge -->
+      <!-- حالة المحرك -->
       <div class="engine-status-card">
         <div class="engine-status-row">
-          <span id="engine-indicator-dot" class="dot dot-amber"></span>
-          <strong id="engine-mode-label" data-i18n="browserAsrLabel">محرك المتصفح الصوتي</strong>
+          <span class="dot dot-green"></span>
+          <strong>وضع التشغيل المباشر</strong>
         </div>
-        <p id="engine-mode-desc" class="engine-desc" data-i18n="browserAsrDesc">
-          يعمل محلياً بدون خادم. اربط خادم Whisper ASR من الإعدادات لدقة قرآنية فائقة.
+        <p class="engine-desc">
+          يعمل مباشرة بدون حسابات أو خوادم خارجية. يستخدم الميكروفون ومقارنة الكلمات القرآنية لحظياً.
         </p>
       </div>
 
-      <!-- PWA Install Button -->
+      <!-- زر تثبيت التطبيق PWA -->
       <button id="install-pwa-btn" class="btn btn-emerald-outline full-width hidden">
-        📲 <span data-i18n="installApp">تثبيت التطبيق على الجهاز</span>
+        📲 <span>تثبيت التطبيق على الجهاز</span>
       </button>
     </aside>
 
-    <!-- Main Workspace -->
+    <!-- مساحة العمل الرئيسية -->
     <main class="main-content">
-      <!-- Top Header Bar -->
       <header class="topbar">
         <div class="topbar-left">
-          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open Menu">☰</button>
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="فتح القائمة">☰</button>
           <div class="surah-selector-group">
-            <select id="surah-select" class="select-control" aria-label="Select Surah"></select>
-            <button id="quick-index-btn" class="btn btn-sm btn-glass" data-i18n="allSurahsBtn">114 سورة</button>
+            <select id="surah-select" class="select-control" aria-label="اختيار السورة"></select>
+            <button id="quick-index-btn" class="btn btn-sm btn-glass">114 سورة</button>
           </div>
         </div>
 
         <div class="topbar-right">
-          <!-- Memorization Hide Toggle -->
           <label class="toggle-chip" title="إخفاء الآيات لاختبار الحفظ">
             <input type="checkbox" id="memorization-mode-toggle" />
             <span class="toggle-slider"></span>
-            <span class="toggle-text" data-i18n="hideVerses">إخفاء للحفظ</span>
+            <span class="toggle-text">إخفاء للحفظ</span>
           </label>
-
-          <!-- Language Switcher -->
-          <select id="language-select" class="select-control select-compact" aria-label="Language">
-            <option value="ar">العربية</option>
-            <option value="fr">Français</option>
-            <option value="en">English</option>
-          </select>
         </div>
       </header>
 
-      <!-- View 1: Live Mushaf & Recitation Workspace -->
+      <!-- عرض المصحف والتلاوة -->
       <section id="view-mushaf" class="workspace-view active">
-        <!-- Surah Header Banner -->
         <div class="surah-banner">
           <div class="surah-banner-meta">
             <span id="surah-revelation-badge" class="badge">مكية</span>
@@ -143,10 +112,10 @@
           <div id="bismillah-header" class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
         </div>
 
-        <!-- Reference Reciter Audio Bar -->
+        <!-- شريط القارئ المرجعي والتسجيل -->
         <div class="reciter-toolbar">
           <div class="reciter-select-wrap">
-            <span class="reciter-label" data-i18n="referenceReciter">القارئ المرجعي:</span>
+            <span class="reciter-label">القارئ المرجعي:</span>
             <select id="reciter-select" class="select-control select-compact">
               <option value="ar.alafasy">مشاري راشد العفاسي</option>
               <option value="ar.husary">محمود خليل الحصري (المعلم)</option>
@@ -155,212 +124,119 @@
           </div>
           <div class="reciter-controls">
             <button id="play-reference-btn" class="btn btn-sm btn-glass">
-              🔊 <span data-i18n="listenVerse">استماع للآية الحالية</span>
+              🔊 <span>استماع للآية الحالية</span>
             </button>
             <button id="play-user-recording-btn" class="btn btn-sm btn-glass hidden">
-              🎧 <span data-i18n="playMyRecitation">سماع تسجيلي</span>
+              🎧 <span>سماع تسجيلي</span>
             </button>
           </div>
           <audio id="reference-audio-player" preload="none"></audio>
           <audio id="user-audio-player" preload="none"></audio>
         </div>
 
-        <!-- Honest Notice Banner -->
-        <div class="info-notice">
-          <span>ℹ️</span>
-          <p data-i18n="honestDisclaimer">
-            التحقق يتم على مستوى تطابق الكلمات القرآنية ومخارج الحروف الأساسية. لا يدّعي النظام تقييم أحكام التجويد التفصيلية (كالمدود والغنة) دون نموذج صوتي متخصص.
-          </p>
-        </div>
-
-        <!-- Mushaf Canvas -->
+        <!-- نص المصحف -->
         <div id="mushaf-container" class="mushaf-card">
           <div id="mushaf-loading" class="loading-state">
             <div class="spinner"></div>
-            <p data-i18n="loadingQuran">جاري تحميل النص القرآني العثماني الموثق...</p>
+            <p>جاري تحميل النص القرآني العثماني الموثق...</p>
           </div>
           <div id="verses-flow" class="verses-flow" dir="rtl"></div>
         </div>
 
-        <!-- Live Recognition & Transcript Telemetry Bar -->
+        <!-- شاشة البث الصوتي والتعرف اللحظي -->
         <div class="telemetry-panel">
           <div class="telemetry-header">
-            <span class="telemetry-title" data-i18n="liveTranscriptTitle">البث الصوتي المباشر والتعرف اللحظي:</span>
+            <span class="telemetry-title">البث الصوتي المباشر والتعرف اللحظي:</span>
             <div class="legend">
-              <span class="legend-item"><i class="swatch green"></i> <span data-i18n="legendMatch">صحيح</span></span>
-              <span class="legend-item"><i class="swatch yellow"></i> <span data-i18n="legendUncertain">غير مؤكد</span></span>
-              <span class="legend-item"><i class="swatch red"></i> <span data-i18n="legendMismatch">خطأ / اختلاف</span></span>
+              <span class="legend-item"><i class="swatch green"></i> <span>صحيح</span></span>
+              <span class="legend-item"><i class="swatch yellow"></i> <span>غير مؤكد</span></span>
+              <span class="legend-item"><i class="swatch red"></i> <span>اختلاف</span></span>
             </div>
           </div>
           <div id="live-transcript-box" class="transcript-box" dir="rtl">
-            <span class="placeholder-text" data-i18n="micPrompt">اضغط على زر الميكروفون بالأسفل وابدأ التلاوة...</span>
+            <span class="placeholder-text">اضغط على زر الميكروفون بالأسفل وابدأ التلاوة...</span>
           </div>
           <div id="hesitation-helper" class="hesitation-bar hidden">
-            <span data-i18n="hesitationPrompt">توقفت عند الكلمة التالية؟</span>
-            <button id="reveal-next-word-btn" class="btn btn-sm btn-amber" data-i18n="hintNextWord">أظهر الكلمة التالية</button>
+            <span>توقفت عند الكلمة التالية؟</span>
+            <button id="reveal-next-word-btn" class="btn btn-sm btn-amber">أظهر الكلمة التالية</button>
           </div>
         </div>
       </section>
 
-      <!-- View 2: Revision & Memorization Sessions -->
+      <!-- عرض جلسات المراجعة -->
       <section id="view-revision" class="workspace-view hidden">
         <div class="section-card">
-          <h2 data-i18n="revisionHeading">جلسات المراجعة الذكية وتتبع الحفظ</h2>
-          <p class="muted-text" data-i18n="revisionSubheading">
-            اختر نطاق المراجعة لاختبار حفظك مع إخفاء النص التلقائي وكشف الكلمات عند التلاوة الصحيحة.
+          <h2>جلسات المراجعة الذكية وتتبع الحفظ</h2>
+          <p class="muted-text">
+            اختر السورة ونطاق الآيات لاختبار حفظك مع إخفاء النص تلقائياً وكشف الكلمات أثناء القراءة.
           </p>
 
           <div class="revision-controls">
             <div class="form-group">
-              <label data-i18n="selectSurahRevision">السورة المستهدفة:</label>
+              <label>السورة المستهدفة:</label>
               <select id="revision-surah-select" class="select-control"></select>
             </div>
             <div class="form-group">
-              <label data-i18n="fromAyah">من الآية:</label>
+              <label>من الآية:</label>
               <input type="number" id="revision-start-ayah" class="input-control" min="1" value="1" />
             </div>
             <div class="form-group">
-              <label data-i18n="toAyah">إلى الآية:</label>
+              <label>إلى الآية:</label>
               <input type="number" id="revision-end-ayah" class="input-control" min="1" value="7" />
             </div>
-            <button id="start-revision-session-btn" class="btn btn-primary" data-i18n="startRevisionBtn">
+            <button id="start-revision-session-btn" class="btn btn-primary">
               بدء جلسة الحفظ الآن
             </button>
           </div>
 
           <div class="progress-history-panel">
-            <h3 data-i18n="memorizedSurahsTitle">سجل التقدم في السور</h3>
+            <h3>سجل التقدم في السور</h3>
             <div id="surah-progress-list" class="progress-list"></div>
           </div>
         </div>
       </section>
 
-      <!-- Bottom Floating Recitation Dock -->
+      <!-- شريط التحكم السفلي العائم -->
       <div class="recitation-dock">
-        <canvas id="audio-visualizer" width="260" height="44" aria-label="Audio Waveform"></canvas>
+        <canvas id="audio-visualizer" width="240" height="42" aria-label="موجات الصوت"></canvas>
 
         <div class="dock-actions">
-          <button id="prev-ayah-btn" class="icon-btn" title="الآية السابقة" aria-label="Previous Verse">⏮</button>
+          <button id="prev-ayah-btn" class="icon-btn" title="الآية السابقة" aria-label="الآية السابقة">⏮</button>
 
-          <button id="mic-toggle-btn" class="mic-btn" aria-label="Start or Stop Recitation">
-            <span class="mic-pulse"></span>
+          <button id="mic-toggle-btn" class="mic-btn" aria-label="بدء أو إيقاف التلاوة">
             <span id="mic-icon">🎙️</span>
-            <span id="mic-btn-label" data-i18n="startReciting">ابدأ التلاوة</span>
+            <span id="mic-btn-label">ابدأ التلاوة</span>
           </button>
 
-          <button id="next-ayah-btn" class="icon-btn" title="الآية التالية" aria-label="Next Verse">⏭</button>
-          <button id="reset-surah-progress-btn" class="icon-btn" title="إعادة ضبط التظليل" aria-label="Reset">↻</button>
+          <button id="next-ayah-btn" class="icon-btn" title="الآية التالية" aria-label="الآية التالية">⏭</button>
+          <button id="reset-surah-progress-btn" class="icon-btn" title="إعادة ضبط التظليل" aria-label="إعادة ضبط">↻</button>
         </div>
 
-        <div id="mic-status-text" class="mic-status" data-i18n="micReady">الميكروفون جاهز</div>
+        <div id="mic-status-text" class="mic-status">الميكروفون جاهز</div>
       </div>
     </main>
   </div>
 
-  <!-- Modal 1: 114 Surahs Index -->
+  <!-- نافذة فهرس السور (114 سورة) -->
   <div id="surah-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal="surah-modal"></div>
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h3 data-i18n="surahIndexTitle">فهرس سور القرآن الكريم (114 سورة)</h3>
+        <h3>فهرس سور القرآن الكريم (114 سورة)</h3>
         <button class="icon-btn" data-close-modal="surah-modal">✕</button>
       </div>
       <div class="modal-search-bar">
         <input type="text" id="surah-search-input" class="input-control" placeholder="ابحث باسم السورة أو رقمها (مثلاً: البقرة، الكهف، 36)..." />
         <div class="filter-pills">
-          <button class="pill active" data-revelation="all" data-i18n="filterAll">الكل (114)</button>
-          <button class="pill" data-revelation="Meccan" data-i18n="filterMeccan">مكية</button>
-          <button class="pill" data-revelation="Medinan" data-i18n="filterMedinan">مدنية</button>
+          <button class="pill active" data-revelation="all">الكل (114)</button>
+          <button class="pill" data-revelation="Meccan">مكية</button>
+          <button class="pill" data-revelation="Medinan">مدنية</button>
         </div>
       </div>
       <div id="surah-grid" class="surah-grid"></div>
     </div>
   </div>
 
-  <!-- Modal 2: AI Engine & Backend Configuration -->
-  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-backdrop" data-close-modal="settings-modal"></div>
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 data-i18n="aiEngineSettingsTitle">إعدادات محرك التعرف الصوتي (AI ASR)</h3>
-        <button class="icon-btn" data-close-modal="settings-modal">✕</button>
-      </div>
-      <div class="modal-body">
-        <p class="muted-text" data-i18n="apiSecurityNote">
-          لحماية مفاتيح API الخاصة بك عند النشر على GitHub Pages، يتم إرسال الصوت إلى خادمك الوسيط (Backend Proxy) الذي يتصل بنموذج Whisper القرآني.
-        </p>
-        <div class="form-group">
-          <label data-i18n="recognitionModeLabel">وضع التعرف الصوتي:</label>
-          <select id="asr-provider-select" class="select-control full-width">
-            <option value="hybrid">تلقائي (خادم Whisper إن توفر، وإلا المتصفح)</option>
-            <option value="backend">خادم Whisper AI الخارجي (دقة عالية)</option>
-            <option value="browser">محرك المتصفح المدمج (Web Speech API)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label data-i18n="backendEndpointLabel">رابط خادم التلاوة (Backend API URL):</label>
-          <input type="url" id="backend-url-input" class="input-control" placeholder="http://localhost:8787/api/transcribe" />
-        </div>
-        <div class="form-group">
-          <label data-i18n="fuzzyThresholdLabel">حساسية مطابقة الكلمات (Phonetic Tolerance):</label>
-          <input type="range" id="match-threshold-input" min="0.55" max="0.90" step="0.05" value="0.70" />
-          <span id="threshold-value-display" class="badge">70%</span>
-        </div>
-        <button id="save-settings-btn" class="btn btn-primary full-width" data-i18n="saveSettingsBtn">حفظ الإعدادات</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 3: User Authentication (Google, Email/Password, Microsoft + Local Fallback) -->
-  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-backdrop" data-close-modal="auth-modal"></div>
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="auth-modal-title">تسجيل الدخول وإنشاء حساب</h3>
-        <button class="icon-btn" data-close-modal="auth-modal">✕</button>
-      </div>
-      <div class="modal-body">
-        <!-- Mode Switcher: Sign In vs Sign Up -->
-        <div class="auth-tabs">
-          <button type="button" id="tab-signin" class="auth-tab active">تسجيل الدخول (Sign In)</button>
-          <button type="button" id="tab-signup" class="auth-tab">حساب جديد (Sign Up)</button>
-        </div>
-
-        <!-- OAuth Providers: Google & Microsoft -->
-        <div class="oauth-grid">
-          <button type="button" id="google-signin-btn" class="btn btn-glass full-width">
-            <span>🔵</span> المتابعة عبر Google
-          </button>
-          <button type="button" id="microsoft-signin-btn" class="btn btn-glass full-width">
-            <span>🪟</span> المتابعة عبر Microsoft
-          </button>
-        </div>
-
-        <div class="auth-divider"><span>أو عبر البريد الإلكتروني</span></div>
-
-        <!-- Email & Password Form -->
-        <form id="auth-form" class="stack-form">
-          <div id="signup-name-group" class="form-group hidden">
-            <label>الاسم الكامل:</label>
-            <input type="text" id="auth-name" class="input-control" placeholder="فاروق العلوي" />
-          </div>
-          <div class="form-group">
-            <label>البريد الإلكتروني:</label>
-            <input type="email" id="auth-email" class="input-control" required placeholder="name@example.com" />
-          </div>
-          <div class="form-group">
-            <label>كلمة المرور:</label>
-            <input type="password" id="auth-password" class="input-control" required minlength="6" placeholder="••••••••" />
-          </div>
-          <button type="submit" id="auth-submit-btn" class="btn btn-primary full-width">تسجيل الدخول</button>
-        </form>
-
-        <button type="button" id="logout-btn" class="btn btn-outline full-width hidden" style="margin-top: 10px;">
-          تسجيل الخروج
-        </button>
-      </div>
-    </div>
-  </div>
   <script src="script.js"></script>
 </body>
 </html>
