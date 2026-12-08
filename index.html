@@ -311,33 +311,56 @@
     </div>
   </div>
 
-  <!-- Modal 3: User Authentication (Local + Firebase Ready) -->
+  <!-- Modal 3: User Authentication (Google, Email/Password, Microsoft + Local Fallback) -->
   <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal="auth-modal"></div>
     <div class="modal-card">
       <div class="modal-header">
-        <h3 data-i18n="accountTitle">حساب القارئ وحفظ التقدم</h3>
+        <h3 id="auth-modal-title">تسجيل الدخول وإنشاء حساب</h3>
         <button class="icon-btn" data-close-modal="auth-modal">✕</button>
       </div>
       <div class="modal-body">
+        <!-- Mode Switcher: Sign In vs Sign Up -->
+        <div class="auth-tabs">
+          <button type="button" id="tab-signin" class="auth-tab active">تسجيل الدخول (Sign In)</button>
+          <button type="button" id="tab-signup" class="auth-tab">حساب جديد (Sign Up)</button>
+        </div>
+
+        <!-- OAuth Providers: Google & Microsoft -->
+        <div class="oauth-grid">
+          <button type="button" id="google-signin-btn" class="btn btn-glass full-width">
+            <span>🔵</span> المتابعة عبر Google
+          </button>
+          <button type="button" id="microsoft-signin-btn" class="btn btn-glass full-width">
+            <span>🪟</span> المتابعة عبر Microsoft
+          </button>
+        </div>
+
+        <div class="auth-divider"><span>أو عبر البريد الإلكتروني</span></div>
+
+        <!-- Email & Password Form -->
         <form id="auth-form" class="stack-form">
-          <div class="form-group">
-            <label data-i18n="nameLabel">الاسم الكامل:</label>
-            <input type="text" id="auth-name" class="input-control" required placeholder="أحمد محمد" />
+          <div id="signup-name-group" class="form-group hidden">
+            <label>الاسم الكامل:</label>
+            <input type="text" id="auth-name" class="input-control" placeholder="فاروق العلوي" />
           </div>
           <div class="form-group">
-            <label data-i18n="emailLabel">البريد الإلكتروني:</label>
-            <input type="email" id="auth-email" class="input-control" required placeholder="reader@example.com" />
+            <label>البريد الإلكتروني:</label>
+            <input type="email" id="auth-email" class="input-control" required placeholder="name@example.com" />
           </div>
-          <button type="submit" class="btn btn-primary full-width" data-i18n="continueAccountBtn">متابعة وحفظ الإحصائيات</button>
+          <div class="form-group">
+            <label>كلمة المرور:</label>
+            <input type="password" id="auth-password" class="input-control" required minlength="6" placeholder="••••••••" />
+          </div>
+          <button type="submit" id="auth-submit-btn" class="btn btn-primary full-width">تسجيل الدخول</button>
         </form>
-        <button id="logout-btn" class="btn btn-outline full-width hidden" style="margin-top: 10px;" data-i18n="logoutBtn">
+
+        <button type="button" id="logout-btn" class="btn btn-outline full-width hidden" style="margin-top: 10px;">
           تسجيل الخروج
         </button>
       </div>
     </div>
   </div>
-
   <script src="script.js"></script>
 </body>
 </html>
