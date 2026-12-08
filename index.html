@@ -1,1282 +1,343 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="dark">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#022c22">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>ترتيل AI | رفيقك الذكي لحفظ ومراجعة القرآن الكريم</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Amiri Quran & Cairo & Tajawal -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-    
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <!-- Dynamic PWA Manifest via Data URI -->
-    <link rel="manifest" href='data:application/manifest+json,{"name":"ترتيل AI - المساعد القرآني الذكي","short_name":"ترتيل AI","start_url":".","display":"standalone","background_color":"#022c22","theme_color":"#064e3b","description":"تطبيق ذكي لتصحيح التلاوة وحفظ القرآن الكريم بالذكاء الاصطناعي"}'>
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
-                        quran: ['Amiri Quran', 'serif'],
-                    },
-                    colors: {
-                        emerald: {
-                            850: '#043927',
-                            925: '#022218',
-                            950: '#011811',
-                        },
-                        gold: {
-                            300: '#fde047',
-                            400: '#facc15',
-                            500: '#eab308',
-                            600: '#ca8a04',
-                            accent: '#d4af37',
-                        }
-                    },
-                    animation: {
-                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'spin-slow': 'spin 4s linear infinite',
-                        'float': 'float 3s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-6px)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #022218;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #065f46;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #d4af37;
-        }
-
-        /* Islamic Geometric Pattern Background */
-        .islamic-bg {
-            background-color: #011811;
-            background-image: radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 1px),
-                              radial-gradient(rgba(16, 185, 129, 0.06) 1px, #011811 1px);
-            background-size: 32px 32px;
-            background-position: 0 0, 16px 16px;
-        }
-
-        /* Mushaf Card Styling */
-        .mushaf-frame {
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(212, 175, 55, 0.08);
-            border: 1px solid rgba(212, 175, 55, 0.25);
-        }
-
-        /* Word States in Recitation */
-        .quran-word {
-            display: inline-block;
-            padding: 2px 5px;
-            margin: 2px 1px;
-            border-radius: 8px;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-            line-height: 2.3;
-        }
-
-        .word-hidden {
-            color: transparent !important;
-            background-color: rgba(6, 78, 59, 0.55);
-            border-bottom: 2px dashed rgba(212, 175, 55, 0.45);
-            user-select: none;
-        }
-        .word-hidden:hover {
-            background-color: rgba(6, 95, 70, 0.8);
-            border-bottom-color: #d4af37;
-        }
-
-        .word-active {
-            background-color: rgba(212, 175, 55, 0.25);
-            color: #fde047 !important;
-            box-shadow: 0 0 12px rgba(212, 175, 55, 0.3);
-            transform: scale(1.05);
-        }
-
-        .word-correct {
-            color: #6ee7b7 !important;
-            background-color: rgba(16, 185, 129, 0.12);
-        }
-
-        .word-mistake {
-            color: #fda4af !important;
-            background-color: rgba(225, 29, 72, 0.25);
-            border-bottom: 2px solid #f43f5e;
-            animation: shake 0.4s ease-in-out;
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-4px); }
-            75% { transform: translateX(4px); }
-        }
-
-        /* Mic Ripple Effect */
-        .mic-ripple {
-            position: absolute;
-            border-radius: 50%;
-            border: 2px solid #d4af37;
-            animation: ripple 1.8s infinite ease-out;
-            pointer-events: none;
-        }
-
-        @keyframes ripple {
-            0% {
-                width: 100%;
-                height: 100%;
-                opacity: 0.8;
-            }
-            100% {
-                width: 185%;
-                height: 185%;
-                opacity: 0;
-            }
-        }
-
-        /* Charging / Loading Battery & Ring Glow */
-        .charging-glow {
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4), 0 0 40px rgba(16, 185, 129, 0.2);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06121e" />
+  <title>Quran AI — مساعد التلاوة والحفظ الذكي</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body class="islamic-bg text-emerald-50 font-sans min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200 overflow-x-hidden">
+<body>
+  <!-- Top Progress & Loading Bar -->
+  <div id="top-loader" class="top-loader" aria-hidden="true">
+    <div id="top-loader-bar" class="top-loader-bar"></div>
+  </div>
 
-    <!-- Top Global Charging / AI Processing Progress Bar (علامة الشارجي العلوية) -->
-    <div id="global-charging-bar" class="fixed top-0 left-0 right-0 h-1.5 z-50 bg-emerald-950/90 hidden">
-        <div id="global-charging-fill" class="h-full bg-gradient-to-l from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-300 shadow-[0_0_10px_#facc15]" style="width: 0%"></div>
-    </div>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
 
-    <!-- Custom Toast / Notification Container (بديل تنبيهات المتصفح) -->
-    <div id="toast-container" class="fixed bottom-24 left-4 right-4 md:left-auto md:right-6 md:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- PWA Install Banner (شريط تثبيت التطبيق في الويب) -->
-    <div id="pwa-install-banner" class="bg-gradient-to-l from-emerald-900 via-emerald-850 to-emerald-900 border-b border-amber-500/30 px-4 py-2.5 flex items-center justify-between gap-3 shadow-lg">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-emerald-950 font-bold shadow-md shrink-0">
-                <i class="fa-solid fa-book-quran text-lg"></i>
-            </div>
-            <div>
-                <p class="text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-1.5">
-                    <span>تثبيت تطبيق ترتيل AI</span>
-                    <span class="text-[10px] bg-emerald-950/80 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-700/50">PWA</span>
-                </p>
-                <p class="text-[11px] text-emerald-200/80 hidden sm:block">ثبّت التطبيق على جهازك للوصول السريع وتجربة المصحف الذكي بدون متصفح.</p>
-            </div>
+  <div class="app-shell">
+    <!-- Sidebar Navigation (Desktop) / Drawer (Mobile) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3L2 9l10 6 10-6-10-6z" />
+              <path d="M2 15l10 6 10-6" />
+              <path d="M12 15v6" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Quran AI</h1>
+            <span class="brand-subtitle" data-i18n="brandSubtitle">المصحف التفاعلي الذكي</span>
+          </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-            <button onclick="triggerPwaInstall()" class="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-emerald-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-md transition transform active:scale-95 flex items-center gap-1.5">
-                <i class="fa-solid fa-download"></i>
-                <span>انستال / تثبيت</span>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close Menu">✕</button>
+      </div>
+
+      <!-- User Profile Card -->
+      <div class="profile-card">
+        <div class="profile-info">
+          <div id="user-avatar" class="avatar">ق</div>
+          <div class="profile-meta">
+            <strong id="user-display-name" data-i18n="guestUser">قارئ زائر</strong>
+            <span id="user-auth-status" class="status-pill" data-i18n="localMode">حفظ محلي</span>
+          </div>
+        </div>
+        <button id="open-auth-btn" class="btn btn-sm btn-outline" data-i18n="signInBtn">تسجيل الدخول</button>
+      </div>
+
+      <!-- Quick Stats Dashboard -->
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-value" id="stat-verses-read">0</span>
+          <span class="stat-label" data-i18n="versesVerified">آية متقنة</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-accuracy">100%</span>
+          <span class="stat-label" data-i18n="accuracyRate">دقة المطابقة</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-streak">1</span>
+          <span class="stat-label" data-i18n="dayStreak">أيام المتابعة</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="mushaf">
+          <span>📖</span> <span data-i18n="navMushaf">المصحف والتلاوة الحية</span>
+        </button>
+        <button class="nav-item" id="open-surah-modal-btn">
+          <span>📑</span> <span data-i18n="navIndex">فهرس السور (114)</span>
+        </button>
+        <button class="nav-item" data-view="revision">
+          <span>🧠</span> <span data-i18n="navRevision">جلسات المراجعة والحفظ</span>
+        </button>
+        <button class="nav-item" id="open-settings-btn">
+          <span>⚙️</span> <span data-i18n="navEngine">إعدادات محرك AI والصوت</span>
+        </button>
+      </nav>
+
+      <!-- Engine Connection Status Badge -->
+      <div class="engine-status-card">
+        <div class="engine-status-row">
+          <span id="engine-indicator-dot" class="dot dot-amber"></span>
+          <strong id="engine-mode-label" data-i18n="browserAsrLabel">محرك المتصفح الصوتي</strong>
+        </div>
+        <p id="engine-mode-desc" class="engine-desc" data-i18n="browserAsrDesc">
+          يعمل محلياً بدون خادم. اربط خادم Whisper ASR من الإعدادات لدقة قرآنية فائقة.
+        </p>
+      </div>
+
+      <!-- PWA Install Button -->
+      <button id="install-pwa-btn" class="btn btn-emerald-outline full-width hidden">
+        📲 <span data-i18n="installApp">تثبيت التطبيق على الجهاز</span>
+      </button>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open Menu">☰</button>
+          <div class="surah-selector-group">
+            <select id="surah-select" class="select-control" aria-label="Select Surah"></select>
+            <button id="quick-index-btn" class="btn btn-sm btn-glass" data-i18n="allSurahsBtn">114 سورة</button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Memorization Hide Toggle -->
+          <label class="toggle-chip" title="إخفاء الآيات لاختبار الحفظ">
+            <input type="checkbox" id="memorization-mode-toggle" />
+            <span class="toggle-slider"></span>
+            <span class="toggle-text" data-i18n="hideVerses">إخفاء للحفظ</span>
+          </label>
+
+          <!-- Language Switcher -->
+          <select id="language-select" class="select-control select-compact" aria-label="Language">
+            <option value="ar">العربية</option>
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- View 1: Live Mushaf & Recitation Workspace -->
+      <section id="view-mushaf" class="workspace-view active">
+        <!-- Surah Header Banner -->
+        <div class="surah-banner">
+          <div class="surah-banner-meta">
+            <span id="surah-revelation-badge" class="badge">مكية</span>
+            <span id="surah-ayah-count" class="badge badge-muted">7 آيات</span>
+          </div>
+          <h2 id="surah-title-arabic" class="surah-arabic-heading">سُورَةُ ٱلْفَاتِحَةِ</h2>
+          <p id="surah-subtitle-intl" class="surah-intl-heading">Al-Faatiha • The Opening</p>
+          <div id="bismillah-header" class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
+        </div>
+
+        <!-- Reference Reciter Audio Bar -->
+        <div class="reciter-toolbar">
+          <div class="reciter-select-wrap">
+            <span class="reciter-label" data-i18n="referenceReciter">القارئ المرجعي:</span>
+            <select id="reciter-select" class="select-control select-compact">
+              <option value="ar.alafasy">مشاري راشد العفاسي</option>
+              <option value="ar.husary">محمود خليل الحصري (المعلم)</option>
+              <option value="ar.minshawi">محمد صديق المنشاوي</option>
+            </select>
+          </div>
+          <div class="reciter-controls">
+            <button id="play-reference-btn" class="btn btn-sm btn-glass">
+              🔊 <span data-i18n="listenVerse">استماع للآية الحالية</span>
             </button>
-            <button onclick="document.getElementById('pwa-install-banner').classList.add('hidden')" class="p-2 text-emerald-300 hover:text-white rounded-lg" aria-label="إغلاق">
-                <i class="fa-solid fa-xmark"></i>
+            <button id="play-user-recording-btn" class="btn btn-sm btn-glass hidden">
+              🎧 <span data-i18n="playMyRecitation">سماع تسجيلي</span>
             </button>
-        </div>
-    </div>
-
-    <!-- Main Header / Navigation -->
-    <header class="sticky top-0 z-40 bg-emerald-950/90 backdrop-blur-md border-b border-amber-500/20 px-4 py-3">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-3">
-                <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-800 to-emerald-950 border border-amber-400/40 flex items-center justify-center shadow-inner">
-                    <i class="fa-solid fa-kaaba text-amber-400 text-xl"></i>
-                    <span class="absolute -bottom-1 -left-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-emerald-950 flex items-center justify-center">
-                        <i class="fa-solid fa-sparkles text-[8px] text-emerald-950"></i>
-                    </span>
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-l from-amber-200 via-amber-400 to-emerald-200 bg-clip-text text-transparent">
-                        ترتيل AI
-                    </h1>
-                    <p class="text-[11px] text-emerald-300/80 font-medium">المساعد القرآني بالذكاء الاصطناعي</p>
-                </div>
-            </div>
-
-            <!-- Live AI Charging / Status Pill (علامة الشارجي وحالة المعالج الذكي) -->
-            <div id="ai-status-pill" class="hidden md:flex items-center gap-2.5 bg-emerald-900/60 border border-emerald-700/60 px-3.5 py-1.5 rounded-full">
-                <div class="relative flex items-center justify-center">
-                    <i id="ai-battery-icon" class="fa-solid fa-bolt text-amber-400 text-xs animate-pulse"></i>
-                </div>
-                <span id="ai-status-text" class="text-xs font-semibold text-emerald-200">محرك التلاوة الذكي جاهز (100%)</span>
-                <div class="w-16 h-2 bg-emerald-950 rounded-full overflow-hidden border border-emerald-800">
-                    <div id="ai-mini-charge" class="h-full bg-gradient-to-l from-amber-400 to-emerald-400 transition-all duration-300" style="width: 100%"></div>
-                </div>
-            </div>
-
-            <!-- Action Buttons: Install + Auth / Profile -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Quick Install Button -->
-                <button onclick="triggerPwaInstall()" title="تثبيت التطبيق" class="p-2.5 rounded-xl bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-700/60 text-amber-300 transition flex items-center gap-1.5 text-xs font-bold">
-                    <i class="fa-solid fa-mobile-screen-button"></i>
-                    <span class="hidden lg:inline">تثبيت التطبيق</span>
-                </button>
-
-                <!-- Auth Buttons (Shown when Logged Out) -->
-                <div id="auth-buttons-group" class="flex items-center gap-2">
-                    <button onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-700 text-emerald-100 text-xs sm:text-sm font-bold transition">
-                        دخول
-                    </button>
-                    <button onclick="openAuthModal('signup')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-emerald-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/20 transition">
-                        حساب جديد
-                    </button>
-                </div>
-
-                <!-- User Profile Badge (Shown when Logged In) -->
-                <div id="user-profile-group" class="hidden items-center gap-2.5 bg-emerald-900/80 border border-amber-500/30 pl-2 pr-3 py-1.5 rounded-2xl">
-                    <div class="text-left">
-                        <p id="header-user-name" class="text-xs font-bold text-amber-300 leading-tight">قارئ القرآن</p>
-                        <p class="text-[10px] text-emerald-300 flex items-center gap-1">
-                            <i class="fa-solid fa-fire text-orange-400"></i>
-                            <span id="header-streak">3 أيام متتالية</span>
-                        </p>
-                    </div>
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-emerald-500 text-emerald-950 font-extrabold flex items-center justify-center text-sm shadow">
-                        <span id="header-user-avatar">ق</span>
-                    </div>
-                    <button onclick="logoutUser()" title="تسجيل الخروج" class="p-1.5 text-emerald-400 hover:text-rose-400 transition">
-                        <i class="fa-solid fa-right-from-bracket text-xs"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content Grid -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-        
-        <!-- Right Column (Main Mushaf & Recitation Area - 8 cols on desktop) -->
-        <div class="lg:col-span-8 flex flex-col gap-4">
-            
-            <!-- Control Toolbar: Surah Selector, Memorization Mode, Audio Simulation -->
-            <div class="bg-emerald-925/90 border border-emerald-800/80 rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
-                <!-- Surah Dropdown -->
-                <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-900 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-                        <i class="fa-solid fa-book-open"></i>
-                    </div>
-                    <div class="w-full">
-                        <label for="surah-select" class="block text-[11px] text-emerald-400 font-semibold mb-0.5">اختر السورة القرآنية</label>
-                        <select id="surah-select" onchange="changeSurah(this.value)" class="w-full bg-emerald-950 border border-emerald-700/80 text-amber-200 text-sm font-bold rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-400 transition">
-                            <option value="fatiha">1. سورة الفاتحة (مكية - 7 آيات)</option>
-                            <option value="ikhlas">112. سورة الإخلاص (مكية - 4 آيات)</option>
-                            <option value="falaq">113. سورة الفلق (مكية - 5 آيات)</option>
-                            <option value="nas">114. سورة الناس (مكية - 6 آيات)</option>
-                            <option value="mulk">67. سورة الملك - المختارات (آيات 1-5)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Memorization Toggle (إخفاء الآيات للاختبار / وضع الحفظ) -->
-                <div class="flex items-center gap-2 bg-emerald-950/90 p-1.5 rounded-xl border border-emerald-800">
-                    <button id="btn-mode-read" onclick="setRecitationMode('read')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-800 text-amber-300 shadow">
-                        <i class="fa-solid fa-eye ml-1"></i> القراءة
-                    </button>
-                    <button id="btn-mode-memorize" onclick="setRecitationMode('memorize')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-emerald-300 hover:text-white">
-                        <i class="fa-solid fa-eye-slash ml-1"></i> وضع الحفظ (إخفاء)
-                    </button>
-                </div>
-
-                <!-- Reset & Hint Controls -->
-                <div class="flex items-center gap-2">
-                    <button onclick="revealNextWordHint()" title="إظهار الكلمة التالية كمساعدة" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-lightbulb"></i>
-                        <span>تلميح</span>
-                    </button>
-                    <button onclick="resetCurrentSurah()" title="إعادة ضبط التلاوة" class="p-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 border border-emerald-700 text-emerald-200 text-xs transition">
-                        <i class="fa-solid fa-rotate-right"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Interactive Mushaf Display Card -->
-            <div class="relative mushaf-frame bg-gradient-to-b from-emerald-925 via-emerald-950 to-emerald-925 rounded-3xl p-5 sm:p-8 min-h-[360px] flex flex-col justify-between overflow-hidden">
-                
-                <!-- Decorative Corner Ornaments -->
-                <div class="absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 border-amber-500/40 rounded-tr-xl pointer-events-none"></div>
-                <div class="absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-amber-500/40 rounded-tl-xl pointer-events-none"></div>
-                <div class="absolute bottom-3 right-3 w-8 h-8 border-b-2 border-r-2 border-amber-500/40 rounded-br-xl pointer-events-none"></div>
-                <div class="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-amber-500/40 rounded-bl-xl pointer-events-none"></div>
-
-                <!-- Surah Header Banner -->
-                <div class="text-center mb-6">
-                    <div class="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-emerald-900/60 border border-amber-500/30 shadow-inner">
-                        <span class="text-amber-400 text-xs">۞</span>
-                        <h2 id="mushaf-surah-title" class="font-quran text-2xl sm:text-3xl text-amber-300 tracking-wide">سُورَةُ الْفَاتِحَةِ</h2>
-                        <span class="text-amber-400 text-xs">۞</span>
-                    </div>
-                    <p id="mushaf-bismillah" class="font-quran text-xl sm:text-2xl text-emerald-200/90 mt-4">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-                </div>
-
-                <!-- AI Charging / Processing Overlay Inside Mushaf (علامة الشارجي أثناء التحليل) -->
-                <div id="mushaf-charging-overlay" class="hidden absolute inset-0 bg-emerald-950/85 backdrop-blur-sm z-20 flex flex-col items-center justify-center p-6 text-center">
-                    <div class="relative w-24 h-24 mb-4 flex items-center justify-center">
-                        <!-- Outer Spinning Charging Ring -->
-                        <svg class="w-24 h-24 transform -rotate-90" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="42" stroke="rgba(6, 95, 70, 0.4)" stroke-width="8" fill="none"/>
-                            <circle id="charging-circle-progress" cx="50" cy="50" r="42" stroke="#facc15" stroke-width="8" stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round" fill="none" class="transition-all duration-200"/>
-                        </svg>
-                        <div class="absolute inset-0 flex flex-col items-center justify-center">
-                            <i class="fa-solid fa-bolt-lightning text-amber-400 text-xl animate-bounce"></i>
-                            <span id="charging-percent-text" class="text-xs font-extrabold text-amber-200 mt-0.5">0%</span>
-                        </div>
-                    </div>
-                    <h3 id="charging-title" class="text-base sm:text-lg font-bold text-amber-300">جاري شحن وتحليل التلاوة بالذكاء الاصطناعي...</h3>
-                    <p id="charging-subtitle" class="text-xs text-emerald-300 mt-1 max-w-xs">يتم الآن مطابقة مخارج الحروف والتشكيل مع الرسم العثماني</p>
-                </div>
-
-                <!-- Quranic Verses Container -->
-                <div id="quran-verses-container" class="font-quran text-2xl sm:text-3xl md:text-[34px] text-center leading-loose text-emerald-50 my-auto py-2 px-1 select-none" dir="rtl">
-                    <!-- Words injected dynamically -->
-                </div>
-
-                <!-- Live Speech Recognition Transcript Bar -->
-                <div class="mt-6 pt-4 border-t border-emerald-800/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-                    <div class="flex items-center gap-2 text-emerald-300 w-full sm:w-auto">
-                        <span id="live-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-                        <span class="font-bold text-amber-300/90">ما يسمعه الذكاء الاصطناعي:</span>
-                        <span id="live-transcript-text" class="italic text-emerald-200 truncate max-w-[220px] sm:max-w-xs">اضغط على الميكروفون وابدأ التلاوة...</span>
-                    </div>
-                    <div class="flex items-center gap-3 text-emerald-400 shrink-0">
-                        <span>التقدم: <strong id="surah-progress-text" class="text-amber-300">0%</strong></span>
-                        <span>الأخطاء: <strong id="surah-mistakes-text" class="text-rose-400">0</strong></span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Interactive Microphone & Simulation Dock -->
-            <div class="bg-emerald-925/95 border border-amber-500/25 rounded-3xl p-4 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
-                
-                <!-- Audio Visualizer Canvas -->
-                <div class="w-full sm:w-1/3 h-14 bg-emerald-950 rounded-2xl border border-emerald-800/80 overflow-hidden relative flex items-center justify-center">
-                    <canvas id="audio-visualizer" class="w-full h-full"></canvas>
-                    <span id="visualizer-placeholder" class="absolute text-[11px] text-emerald-500 font-semibold pointer-events-none">
-                        <i class="fa-solid fa-wave-square ml-1"></i> مؤشر الموجات الصوتية
-                    </span>
-                </div>
-
-                <!-- Central Mic Button -->
-                <div class="flex items-center gap-4">
-                    <div class="relative flex items-center justify-center">
-                        <div id="mic-ripple-1" class="mic-ripple hidden"></div>
-                        <div id="mic-ripple-2" class="mic-ripple hidden" style="animation-delay: 0.9s;"></div>
-                        <button id="btn-mic-toggle" onclick="toggleRecording()" class="relative z-10 w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-emerald-950 shadow-[0_0_25px_rgba(245,158,11,0.45)] flex items-center justify-center text-2xl transition transform active:scale-90">
-                            <i id="mic-icon" class="fa-solid fa-microphone"></i>
-                        </button>
-                    </div>
-                    <div class="text-right">
-                        <p id="mic-status-label" class="text-sm font-extrabold text-amber-300">ابدأ التلاوة الصوتية</p>
-                        <p class="text-[11px] text-emerald-300/80">يدعم التعرف الصوتي المباشر أو المحاكاة</p>
-                    </div>
-                </div>
-
-                <!-- Smart Simulation Buttons (للتجربة الفورية بدون ميكروفون) -->
-                <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
-                    <button onclick="simulateReciteStep(true)" class="flex-1 sm:flex-initial px-3 py-2.5 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-600/60 text-emerald-100 text-xs font-bold transition flex items-center justify-center gap-1.5" title="محاكاة قراءة كلمة صحيحة">
-                        <i class="fa-solid fa-check text-emerald-400"></i>
-                        <span>تلاوة كلمة</span>
-                    </button>
-                    <button onclick="simulateReciteStep(false)" class="flex-1 sm:flex-initial px-3 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900/80 border border-rose-700/60 text-rose-200 text-xs font-bold transition flex items-center justify-center gap-1.5" title="محاكاة خطأ في التشكيل أو الكلمة">
-                        <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
-                        <span>محاكاة خطأ</span>
-                    </button>
-                </div>
-            </div>
+          </div>
+          <audio id="reference-audio-player" preload="none"></audio>
+          <audio id="user-audio-player" preload="none"></audio>
         </div>
 
-        <!-- Left Column (AI Tajweed Assistant & Progress Dashboard - 4 cols on desktop) -->
-        <div class="lg:col-span-4 flex flex-col gap-4">
-            
-            <!-- Recitation Progress Dashboard Card -->
-            <div class="bg-emerald-925/90 border border-emerald-800/80 rounded-3xl p-4 sm:p-5 shadow-xl">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm sm:text-base font-extrabold text-amber-300 flex items-center gap-2">
-                        <i class="fa-solid fa-chart-pie text-amber-400"></i>
-                        <span>لوحة إنجازات الحفظ</span>
-                    </h3>
-                    <span class="text-[11px] bg-emerald-900 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-700">تحديث مباشر</span>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2.5 text-center">
-                    <div class="bg-emerald-950/90 border border-emerald-800/80 rounded-2xl p-3">
-                        <i class="fa-solid fa-book-bookmark text-amber-400 text-base mb-1"></i>
-                        <p id="stat-verses" class="text-lg sm:text-xl font-extrabold text-white">12</p>
-                        <p class="text-[10px] text-emerald-400 font-semibold">آية مُتقنة</p>
-                    </div>
-                    <div class="bg-emerald-950/90 border border-emerald-800/80 rounded-2xl p-3">
-                        <i class="fa-solid fa-fire-flame-curved text-orange-400 text-base mb-1"></i>
-                        <p id="stat-streak" class="text-lg sm:text-xl font-extrabold text-white">3</p>
-                        <p class="text-[10px] text-emerald-400 font-semibold">أيام متتالية</p>
-                    </div>
-                    <div class="bg-emerald-950/90 border border-emerald-800/80 rounded-2xl p-3">
-                        <i class="fa-solid fa-bullseye text-emerald-400 text-base mb-1"></i>
-                        <p id="stat-accuracy" class="text-lg sm:text-xl font-extrabold text-amber-300">96%</p>
-                        <p class="text-[10px] text-emerald-400 font-semibold">دقة التلاوة</p>
-                    </div>
-                </div>
-
-                <!-- Daily Goal Progress Bar -->
-                <div class="mt-4 bg-emerald-950/80 rounded-2xl p-3 border border-emerald-800/60">
-                    <div class="flex justify-between text-xs mb-1.5">
-                        <span class="text-emerald-200 font-semibold">الهدف اليومي (20 آية)</span>
-                        <span id="daily-goal-label" class="text-amber-400 font-bold">12 / 20</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-emerald-900 rounded-full overflow-hidden">
-                        <div id="daily-goal-bar" class="h-full bg-gradient-to-l from-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 60%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- AI Tajweed & Mistake Analysis Assistant -->
-            <div class="bg-emerald-925/90 border border-amber-500/25 rounded-3xl p-4 sm:p-5 shadow-xl flex-1 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-sm sm:text-base font-extrabold text-amber-300 flex items-center gap-2">
-                            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
-                            <span>المصحح الذكي وأحكام التجويد</span>
-                        </h3>
-                        <button onclick="analyzeCurrentSurahWithAI()" class="text-[11px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1">
-                            <i class="fa-solid fa-robot"></i>
-                            <span>فحص شامل</span>
-                        </button>
-                    </div>
-
-                    <!-- AI Feedback Box -->
-                    <div id="ai-feedback-container" class="bg-emerald-950/95 border border-emerald-800 rounded-2xl p-3.5 text-xs sm:text-sm text-emerald-100 leading-relaxed min-h-[150px] max-h-[260px] overflow-y-auto space-y-2.5">
-                        <div class="flex items-start gap-2.5">
-                            <div class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0 mt-0.5">
-                                <i class="fa-solid fa-sparkles text-xs"></i>
-                            </div>
-                            <div>
-                                <p class="font-bold text-amber-300 text-xs mb-1">مرحباً بك في ترتيل AI!</p>
-                                <p class="text-emerald-200/90 text-xs leading-relaxed">
-                                    اضغط على أي كلمة في المصحف لمعرفة حكمها التجويدي، أو فعّل <strong>"وضع الحفظ"</strong> لاختبار حفظك مع الكشف التلقائي عن الأخطاء.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Interactive AI Question Input -->
-                <form onsubmit="askTajweedAI(event)" class="mt-3 pt-3 border-t border-emerald-800/70 flex items-center gap-2">
-                    <input id="ai-question-input" type="text" placeholder="اسأل المساعد عن حكم تجويدي أو تفسير آية..." class="flex-1 bg-emerald-950 border border-emerald-700/80 rounded-xl px-3 py-2 text-xs text-white placeholder-emerald-500 focus:outline-none focus:border-amber-400">
-                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-emerald-950 font-bold text-xs transition shrink-0">
-                        <i class="fa-solid fa-paper-plane"></i>
-                    </button>
-                </form>
-            </div>
+        <!-- Honest Notice Banner -->
+        <div class="info-notice">
+          <span>ℹ️</span>
+          <p data-i18n="honestDisclaimer">
+            التحقق يتم على مستوى تطابق الكلمات القرآنية ومخارج الحروف الأساسية. لا يدّعي النظام تقييم أحكام التجويد التفصيلية (كالمدود والغنة) دون نموذج صوتي متخصص.
+          </p>
         </div>
+
+        <!-- Mushaf Canvas -->
+        <div id="mushaf-container" class="mushaf-card">
+          <div id="mushaf-loading" class="loading-state">
+            <div class="spinner"></div>
+            <p data-i18n="loadingQuran">جاري تحميل النص القرآني العثماني الموثق...</p>
+          </div>
+          <div id="verses-flow" class="verses-flow" dir="rtl"></div>
+        </div>
+
+        <!-- Live Recognition & Transcript Telemetry Bar -->
+        <div class="telemetry-panel">
+          <div class="telemetry-header">
+            <span class="telemetry-title" data-i18n="liveTranscriptTitle">البث الصوتي المباشر والتعرف اللحظي:</span>
+            <div class="legend">
+              <span class="legend-item"><i class="swatch green"></i> <span data-i18n="legendMatch">صحيح</span></span>
+              <span class="legend-item"><i class="swatch yellow"></i> <span data-i18n="legendUncertain">غير مؤكد</span></span>
+              <span class="legend-item"><i class="swatch red"></i> <span data-i18n="legendMismatch">خطأ / اختلاف</span></span>
+            </div>
+          </div>
+          <div id="live-transcript-box" class="transcript-box" dir="rtl">
+            <span class="placeholder-text" data-i18n="micPrompt">اضغط على زر الميكروفون بالأسفل وابدأ التلاوة...</span>
+          </div>
+          <div id="hesitation-helper" class="hesitation-bar hidden">
+            <span data-i18n="hesitationPrompt">توقفت عند الكلمة التالية؟</span>
+            <button id="reveal-next-word-btn" class="btn btn-sm btn-amber" data-i18n="hintNextWord">أظهر الكلمة التالية</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Revision & Memorization Sessions -->
+      <section id="view-revision" class="workspace-view hidden">
+        <div class="section-card">
+          <h2 data-i18n="revisionHeading">جلسات المراجعة الذكية وتتبع الحفظ</h2>
+          <p class="muted-text" data-i18n="revisionSubheading">
+            اختر نطاق المراجعة لاختبار حفظك مع إخفاء النص التلقائي وكشف الكلمات عند التلاوة الصحيحة.
+          </p>
+
+          <div class="revision-controls">
+            <div class="form-group">
+              <label data-i18n="selectSurahRevision">السورة المستهدفة:</label>
+              <select id="revision-surah-select" class="select-control"></select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="fromAyah">من الآية:</label>
+              <input type="number" id="revision-start-ayah" class="input-control" min="1" value="1" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="toAyah">إلى الآية:</label>
+              <input type="number" id="revision-end-ayah" class="input-control" min="1" value="7" />
+            </div>
+            <button id="start-revision-session-btn" class="btn btn-primary" data-i18n="startRevisionBtn">
+              بدء جلسة الحفظ الآن
+            </button>
+          </div>
+
+          <div class="progress-history-panel">
+            <h3 data-i18n="memorizedSurahsTitle">سجل التقدم في السور</h3>
+            <div id="surah-progress-list" class="progress-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Floating Recitation Dock -->
+      <div class="recitation-dock">
+        <canvas id="audio-visualizer" width="260" height="44" aria-label="Audio Waveform"></canvas>
+
+        <div class="dock-actions">
+          <button id="prev-ayah-btn" class="icon-btn" title="الآية السابقة" aria-label="Previous Verse">⏮</button>
+
+          <button id="mic-toggle-btn" class="mic-btn" aria-label="Start or Stop Recitation">
+            <span class="mic-pulse"></span>
+            <span id="mic-icon">🎙️</span>
+            <span id="mic-btn-label" data-i18n="startReciting">ابدأ التلاوة</span>
+          </button>
+
+          <button id="next-ayah-btn" class="icon-btn" title="الآية التالية" aria-label="Next Verse">⏭</button>
+          <button id="reset-surah-progress-btn" class="icon-btn" title="إعادة ضبط التظليل" aria-label="Reset">↻</button>
+        </div>
+
+        <div id="mic-status-text" class="mic-status" data-i18n="micReady">الميكروفون جاهز</div>
+      </div>
     </main>
+  </div>
 
-    <!-- User Authentication Modal (Sign Up / Login) -->
-    <div id="auth-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-emerald-950 border border-amber-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl relative animate-float" style="animation: none;">
-            <button onclick="closeAuthModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-emerald-900 hover:bg-emerald-800 text-emerald-300 flex items-center justify-center">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div class="text-center mb-5">
-                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-emerald-950 flex items-center justify-center text-2xl shadow-lg mb-3">
-                    <i class="fa-solid fa-user-shield"></i>
-                </div>
-                <h3 id="auth-modal-title" class="text-xl font-extrabold text-amber-300">تسجيل الدخول إلى ترتيل AI</h3>
-                <p class="text-xs text-emerald-300 mt-1">احفظ تقدمك في الحفظ وسلسلة الأيام عبر حسابك</p>
-            </div>
-
-            <!-- Tabs -->
-            <div class="grid grid-cols-2 gap-2 bg-emerald-900/60 p-1 rounded-xl mb-5 border border-emerald-800">
-                <button id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-amber-500 text-emerald-950 transition">تسجيل الدخول</button>
-                <button id="tab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-xs font-bold text-emerald-200 hover:text-white transition">إنشاء حساب جديد</button>
-            </div>
-
-            <form onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
-                <div id="signup-name-field" class="hidden">
-                    <label class="block text-xs font-bold text-emerald-200 mb-1">الاسم الكامل</label>
-                    <input id="auth-name" type="text" placeholder="مثال: أحمد المغربي" class="w-full bg-emerald-900/60 border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-emerald-200 mb-1">البريد الإلكتروني</label>
-                    <input id="auth-email" type="email" required placeholder="reader@tarteel.ai" class="w-full bg-emerald-900/60 border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" dir="ltr">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-emerald-200 mb-1">كلمة المرور</label>
-                    <input id="auth-password" type="password" required placeholder="••••••••" class="w-full bg-emerald-900/60 border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" dir="ltr">
-                </div>
-
-                <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-emerald-950 font-extrabold text-sm shadow-lg transition transform active:scale-98 mt-2">
-                    دخول الآن
-                </button>
-            </form>
+  <!-- Modal 1: 114 Surahs Index -->
+  <div id="surah-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="surah-modal"></div>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 data-i18n="surahIndexTitle">فهرس سور القرآن الكريم (114 سورة)</h3>
+        <button class="icon-btn" data-close-modal="surah-modal">✕</button>
+      </div>
+      <div class="modal-search-bar">
+        <input type="text" id="surah-search-input" class="input-control" placeholder="ابحث باسم السورة أو رقمها (مثلاً: البقرة، الكهف، 36)..." />
+        <div class="filter-pills">
+          <button class="pill active" data-revelation="all" data-i18n="filterAll">الكل (114)</button>
+          <button class="pill" data-revelation="Meccan" data-i18n="filterMeccan">مكية</button>
+          <button class="pill" data-revelation="Medinan" data-i18n="filterMedinan">مدنية</button>
         </div>
+      </div>
+      <div id="surah-grid" class="surah-grid"></div>
     </div>
+  </div>
 
-    <!-- PWA Install Instructions Modal (نافذة تثبيت التطبيق على الهاتف والحاسوب) -->
-    <div id="pwa-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-emerald-950 border border-amber-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
-            <button onclick="document.getElementById('pwa-modal').classList.add('hidden'); document.getElementById('pwa-modal').classList.remove('flex');" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-emerald-900 hover:bg-emerald-800 text-emerald-300 flex items-center justify-center">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div class="text-center mb-4">
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-800 to-emerald-950 border-2 border-amber-400 text-amber-400 flex items-center justify-center text-3xl shadow-lg mb-3">
-                    <i class="fa-solid fa-cloud-arrow-down"></i>
-                </div>
-                <h3 class="text-lg font-extrabold text-amber-300">تثبيت تطبيق ترتيل AI على جهازك</h3>
-                <p class="text-xs text-emerald-300 mt-1">استمتع بتجربة تطبيق أصلي (App) بملء الشاشة وسرعة فائقة</p>
-            </div>
-
-            <div class="space-y-3 text-xs text-emerald-100 bg-emerald-900/50 p-4 rounded-2xl border border-emerald-800">
-                <div class="flex items-start gap-3">
-                    <span class="w-6 h-6 rounded-full bg-amber-500 text-emerald-950 font-bold flex items-center justify-center shrink-0">1</span>
-                    <p><strong>على الأندرويد و Chrome:</strong> اضغط على قائمة المتصفح <i class="fa-solid fa-ellipsis-vertical mx-1 text-amber-400"></i> ثم اختر <strong>"تثبيت التطبيق" (Install App)</strong> أو <strong>"الإضافة إلى الشاشة الرئيسية"</strong>.</p>
-                </div>
-                <div class="flex items-start gap-3">
-                    <span class="w-6 h-6 rounded-full bg-amber-500 text-emerald-950 font-bold flex items-center justify-center shrink-0">2</span>
-                    <p><strong>على الآيفون (Safari):</strong> اضغط على زر المشاركة <i class="fa-solid fa-arrow-up-from-bracket mx-1 text-amber-400"></i> في الأسفل ثم اختر <strong>"إضافة إلى الصفحة الرئيسية" (Add to Home Screen)</strong>.</p>
-                </div>
-            </div>
-
-            <button onclick="simulateAppInstallation()" class="w-full mt-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-emerald-950 font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-bolt"></i>
-                <span>بدء التثبيت المباشر الآن</span>
-            </button>
+  <!-- Modal 2: AI Engine & Backend Configuration -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="settings-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="aiEngineSettingsTitle">إعدادات محرك التعرف الصوتي (AI ASR)</h3>
+        <button class="icon-btn" data-close-modal="settings-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text" data-i18n="apiSecurityNote">
+          لحماية مفاتيح API الخاصة بك عند النشر على GitHub Pages، يتم إرسال الصوت إلى خادمك الوسيط (Backend Proxy) الذي يتصل بنموذج Whisper القرآني.
+        </p>
+        <div class="form-group">
+          <label data-i18n="recognitionModeLabel">وضع التعرف الصوتي:</label>
+          <select id="asr-provider-select" class="select-control full-width">
+            <option value="hybrid">تلقائي (خادم Whisper إن توفر، وإلا المتصفح)</option>
+            <option value="backend">خادم Whisper AI الخارجي (دقة عالية)</option>
+            <option value="browser">محرك المتصفح المدمج (Web Speech API)</option>
+          </select>
         </div>
+        <div class="form-group">
+          <label data-i18n="backendEndpointLabel">رابط خادم التلاوة (Backend API URL):</label>
+          <input type="url" id="backend-url-input" class="input-control" placeholder="http://localhost:8787/api/transcribe" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="fuzzyThresholdLabel">حساسية مطابقة الكلمات (Phonetic Tolerance):</label>
+          <input type="range" id="match-threshold-input" min="0.55" max="0.90" step="0.05" value="0.70" />
+          <span id="threshold-value-display" class="badge">70%</span>
+        </div>
+        <button id="save-settings-btn" class="btn btn-primary full-width" data-i18n="saveSettingsBtn">حفظ الإعدادات</button>
+      </div>
     </div>
-
-    <script>
-        // ==========================================
-        // 1. QURANIC DATA REPOSITORY (Uthmani Script)
-        // ==========================================
-        const QURAN_DATA = {
-            fatiha: {
-                title: "سُورَةُ الْفَاتِحَةِ",
-                bismillah: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-                showBismillahHeader: false, // Bismillah is Ayah 1 in Al-Fatihah
-                ayahs: [
-                    { num: 1, words: ["بِسْمِ", "اللَّهِ", "الرَّحْمَٰنِ", "الرَّحِيمِ"] },
-                    { num: 2, words: ["الْحَمْدُ", "لِلَّهِ", "رَبِّ", "الْعَالَمِينَ"] },
-                    { num: 3, words: ["الرَّحْمَٰنِ", "الرَّحِيمِ"] },
-                    { num: 4, words: ["مَالِكِ", "يَوْمِ", "الدِّينِ"] },
-                    { num: 5, words: ["إِيَّاكَ", "نَعْبُدُ", "وَإِيَّاكَ", "نَسْتَعِينُ"] },
-                    { num: 6, words: ["اهْدِنَا", "الصِّرَاطَ", "الْمُسْتَقِيمَ"] },
-                    { num: 7, words: ["صِرَاطَ", "الَّذِينَ", "أَنْعَمْتَ", "عَلَيْهِمْ", "غَيْرِ", "الْمَغْضُوبِ", "عَلَيْهِمْ", "وَلَا", "الضَّالِّينَ"] }
-                ]
-            },
-            ikhlas: {
-                title: "سُورَةُ الْإِخْلَاصِ",
-                bismillah: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-                showBismillahHeader: true,
-                ayahs: [
-                    { num: 1, words: ["قُلْ", "هُوَ", "اللَّهُ", "أَحَدٌ"] },
-                    { num: 2, words: ["اللَّهُ", "الصَّمَدُ"] },
-                    { num: 3, words: ["لَمْ", "يَلِدْ", "وَلَمْ", "يُولَدْ"] },
-                    { num: 4, words: ["وَلَمْ", "يَكُن", "لَّهُ", "كُفُوًا", "أَحَدٌ"] }
-                ]
-            },
-            falaq: {
-                title: "سُورَةُ الْفَلَقِ",
-                bismillah: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-                showBismillahHeader: true,
-                ayahs: [
-                    { num: 1, words: ["قُلْ", "أَعُوذُ", "بِرَبِّ", "الْفَلَقِ"] },
-                    { num: 2, words: ["مِن", "شَرِّ", "مَا", "خَلَقَ"] },
-                    { num: 3, words: ["وَمِن", "شَرِّ", "غَاسِقٍ", "إِذَا", "وَقَبَ"] },
-                    { num: 4, words: ["وَمِن", "شَرِّ", "النَّفَّاثَاتِ", "فِي", "الْعُقَدِ"] },
-                    { num: 5, words: ["وَمِن", "شَرِّ", "حَاسِدٍ", "إِذَا", "حَسَدَ"] }
-                ]
-            },
-            nas: {
-                title: "سُورَةُ النَّاسِ",
-                bismillah: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-                showBismillahHeader: true,
-                ayahs: [
-                    { num: 1, words: ["قُلْ", "أَعُوذُ", "بِرَبِّ", "النَّاسِ"] },
-                    { num: 2, words: ["مَلِكِ", "النَّاسِ"] },
-                    { num: 3, words: ["إِلَٰهِ", "النَّاسِ"] },
-                    { num: 4, words: ["مِن", "شَرِّ", "الْوَسْوَاسِ", "الْخَنَّاسِ"] },
-                    { num: 5, words: ["الَّذِي", "يُوَسْوِسُ", "فِي", "صُدُورِ", "النَّاسِ"] },
-                    { num: 6, words: ["مِنَ", "الْجِنَّةِ", "وَالنَّاسِ"] }
-                ]
-            },
-            mulk: {
-                title: "سُورَةُ الْمُلْكِ (1-5)",
-                bismillah: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-                showBismillahHeader: true,
-                ayahs: [
-                    { num: 1, words: ["تَبَارَكَ", "الَّذِي", "بِيَدِهِ", "الْمُلْكُ", "وَهُوَ", "عَلَىٰ", "كُلِّ", "شَيْءٍ", "قَدِيرٌ"] },
-                    { num: 2, words: ["الَّذِي", "خَلَقَ", "الْمَوْتَ", "وَالْحَيَاةَ", "لِيَبْلُوَكُمْ", "أَيُّكُمْ", "أَحْسَنُ", "عَمَلًا", "وَهُوَ", "الْعَزِيزُ", "الْغَفُورُ"] },
-                    { num: 3, words: ["الَّذِي", "خَلَقَ", "سَبْعَ", "سَمَاوَاتٍ", "طِبَاقًا", "مَّا", "تَرَىٰ", "فِي", "خَلْقِ", "الرَّحْمَٰنِ", "مِن", "تَفَاوُتٍ"] }
-                ]
-            }
-        };
-
-        // ==========================================
-        // 2. APPLICATION STATE
-        // ==========================================
-        let state = {
-            currentSurahKey: 'fatiha',
-            mode: 'read', // 'read' | 'memorize'
-            flatWords: [], // { text, ayahNum, index, status: 'pending'|'correct'|'mistake' }
-            currentIndex: 0,
-            mistakesCount: 0,
-            isRecording: false,
-            user: null, // In-memory user session
-            stats: {
-                versesMastered: 12,
-                streakDays: 3,
-                accuracy: 96
-            },
-            deferredInstallPrompt: null
-        };
-
-        let recognition = null;
-        let visualizerAnimId = null;
-
-        // ==========================================
-        // 3. INITIALIZATION & PWA HANDLERS
-        // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
-            loadSurah('fatiha');
-            initSpeechRecognition();
-            initVisualizerCanvas();
-            
-            // Listen for native browser PWA install prompt
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                state.deferredInstallPrompt = e;
-                document.getElementById('pwa-install-banner').classList.remove('hidden');
-            });
-        });
-
-        function triggerPwaInstall() {
-            if (state.deferredInstallPrompt) {
-                state.deferredInstallPrompt.prompt();
-                state.deferredInstallPrompt.userChoice.then((choiceResult) => {
-                    if (choiceResult.outcome === 'accepted') {
-                        showToast('تم بدء تثبيت تطبيق ترتيل AI بنجاح!', 'success');
-                    }
-                    state.deferredInstallPrompt = null;
-                });
-            } else {
-                // Show custom interactive PWA install modal
-                const modal = document.getElementById('pwa-modal');
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-        }
-
-        function simulateAppInstallation() {
-            document.getElementById('pwa-modal').classList.add('hidden');
-            document.getElementById('pwa-modal').classList.remove('flex');
-            triggerChargingIndicator('جاري تثبيت حزمة تطبيق ترتيل AI (PWA)...', 1800, () => {
-                document.getElementById('pwa-install-banner').classList.add('hidden');
-                showToast('تم تثبيت تطبيق ترتيل AI على جهازك بنجاح! 🎉', 'success');
-            });
-        }
-
-        // ==========================================
-        // 4. CHARGING / LOADING INDICATOR (علامة الشارجي)
-        // ==========================================
-        function triggerChargingIndicator(titleText, durationMs = 1500, onComplete = null) {
-            const globalBar = document.getElementById('global-charging-bar');
-            const globalFill = document.getElementById('global-charging-fill');
-            const overlay = document.getElementById('mushaf-charging-overlay');
-            const circle = document.getElementById('charging-circle-progress');
-            const percentText = document.getElementById('charging-percent-text');
-            const titleEl = document.getElementById('charging-title');
-            const aiStatusText = document.getElementById('ai-status-text');
-            const aiMiniCharge = document.getElementById('ai-mini-charge');
-
-            titleEl.textContent = titleText;
-            globalBar.classList.remove('hidden');
-            overlay.classList.remove('hidden');
-            aiStatusText.textContent = 'جاري المعالجة الذكية...';
-
-            const circumference = 264;
-            let startTime = performance.now();
-
-            function step(now) {
-                const elapsed = now - startTime;
-                const progress = Math.min(elapsed / durationMs, 1);
-                const pct = Math.round(progress * 100);
-
-                globalFill.style.width = `${pct}%`;
-                aiMiniCharge.style.width = `${pct}%`;
-                percentText.textContent = `${pct}%`;
-                circle.style.strokeDashoffset = circumference - (progress * circumference);
-
-                if (progress < 1) {
-                    requestAnimationFrame(step);
-                } else {
-                    setTimeout(() => {
-                        globalBar.classList.add('hidden');
-                        overlay.classList.add('hidden');
-                        globalFill.style.width = '0%';
-                        aiStatusText.textContent = 'محرك التلاوة الذكي جاهز (100%)';
-                        aiMiniCharge.style.width = '100%';
-                        if (onComplete) onComplete();
-                    }, 250);
-                }
-            }
-            requestAnimationFrame(step);
-        }
-
-        // ==========================================
-        // 5. SURAH RENDERING & MEMORIZATION MODE
-        // ==========================================
-        function changeSurah(surahKey) {
-            triggerChargingIndicator('جاري تحميل السورة وتهيئة المصحف الذكي...', 900, () => {
-                loadSurah(surahKey);
-            });
-        }
-
-        function loadSurah(surahKey) {
-            state.currentSurahKey = surahKey;
-            const surah = QURAN_DATA[surahKey];
-            state.flatWords = [];
-            state.currentIndex = 0;
-            state.mistakesCount = 0;
-
-            document.getElementById('mushaf-surah-title').textContent = surah.title;
-            const bismillahEl = document.getElementById('mushaf-bismillah');
-            if (surah.showBismillahHeader) {
-                bismillahEl.classList.remove('hidden');
-            } else {
-                bismillahEl.classList.add('hidden');
-            }
-
-            let globalIdx = 0;
-            surah.ayahs.forEach(ayah => {
-                ayah.words.forEach((word, wIdx) => {
-                    state.flatWords.push({
-                        text: word,
-                        ayahNum: ayah.num,
-                        isEndOfAyah: wIdx === ayah.words.length - 1,
-                        index: globalIdx++,
-                        status: 'pending'
-                    });
-                });
-            });
-
-            renderWords();
-            updateProgressUI();
-        }
-
-        function setRecitationMode(mode) {
-            state.mode = mode;
-            const btnRead = document.getElementById('btn-mode-read');
-            const btnMem = document.getElementById('btn-mode-memorize');
-
-            if (mode === 'read') {
-                btnRead.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-800 text-amber-300 shadow';
-                btnMem.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-emerald-300 hover:text-white';
-                showToast('تم تفعيل وضع القراءة والتصحيح المباشر', 'info');
-            } else {
-                btnMem.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500 text-emerald-950 shadow';
-                btnRead.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-emerald-300 hover:text-white';
-                showToast('تم تفعيل وضع الحفظ: اقرأ وسيكشف الذكاء الاصطناعي الآيات تلقائياً', 'info');
-            }
-            renderWords();
-        }
-
-        function renderWords() {
-            const container = document.getElementById('quran-verses-container');
-            container.innerHTML = '';
-
-            state.flatWords.forEach((item, idx) => {
-                const span = document.createElement('span');
-                span.textContent = item.text;
-                span.className = 'quran-word';
-
-                // Determine visual state
-                if (item.status === 'correct') {
-                    span.classList.add('word-correct');
-                } else if (item.status === 'mistake') {
-                    span.classList.add('word-mistake');
-                } else if (idx === state.currentIndex && state.isRecording) {
-                    span.classList.add('word-active');
-                }
-
-                // Hide word in memorize mode if not yet recited correctly
-                if (state.mode === 'memorize' && item.status !== 'correct') {
-                    span.classList.add('word-hidden');
-                }
-
-                // Click word to inspect Tajweed or reveal in memorize mode
-                span.onclick = () => handleWordClick(item);
-                container.appendChild(span);
-
-                // Append Ayah End Symbol (رقم الآية المزخرف)
-                if (item.isEndOfAyah) {
-                    const endMarker = document.createElement('span');
-                    endMarker.className = 'inline-flex items-center justify-center text-amber-400 text-lg sm:text-xl mx-1.5 font-sans select-none';
-                    endMarker.textContent = `﴿${toArabicDigits(item.ayahNum)}﴾`;
-                    container.appendChild(endMarker);
-                }
-            });
-        }
-
-        function toArabicDigits(num) {
-            return num.toString().replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-        }
-
-        function handleWordClick(wordObj) {
-            if (state.mode === 'memorize' && wordObj.status !== 'correct') {
-                wordObj.status = 'correct';
-                if (wordObj.index === state.currentIndex) {
-                    state.currentIndex++;
-                }
-                renderWords();
-                updateProgressUI();
-            }
-            // Show Tajweed insight for clicked word
-            inspectWordTajweed(wordObj.text);
-        }
-
-        function revealNextWordHint() {
-            if (state.currentIndex < state.flatWords.length) {
-                const target = state.flatWords[state.currentIndex];
-                target.status = 'correct';
-                state.currentIndex++;
-                renderWords();
-                updateProgressUI();
-                showToast(`تلميح: الكلمة هي "${target.text}"`, 'info');
-            }
-        }
-
-        function resetCurrentSurah() {
-            loadSurah(state.currentSurahKey);
-            showToast('تمت إعادة ضبط السورة للبدء من جديد', 'info');
-        }
-
-        // ==========================================
-        // 6. VOICE RECOGNITION & RECITATION ENGINE
-        // ==========================================
-        function normalizeArabic(text) {
-            return text
-                .replace(/[\u064B-\u065F\u0670]/g, '') // Remove Tashkeel
-                .replace(/[أإآٱ]/g, 'ا')
-                .replace(/ى/g, 'ي')
-                .replace(/ة/g, 'ه')
-                .trim();
-        }
-
-        function initSpeechRecognition() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) return;
-
-            recognition = new SpeechRecognition();
-            recognition.lang = 'ar-SA';
-            recognition.continuous = true;
-            recognition.interimResults = true;
-
-            recognition.onresult = (event) => {
-                let transcript = '';
-                for (let i = event.resultIndex; i < event.results.length; i++) {
-                    transcript += event.results[i][0].transcript + ' ';
-                }
-                transcript = transcript.trim();
-                if (transcript) {
-                    document.getElementById('live-transcript-text').textContent = transcript;
-                    processSpokenWords(transcript);
-                }
-            };
-
-            recognition.onerror = (event) => {
-                if (event.error === 'not-allowed') {
-                    showToast('يرجى السماح بالوصول للميكروفون أو استخدام أزرار المحاكاة بالأسفل.', 'error');
-                    stopRecording();
-                }
-            };
-
-            recognition.onend = () => {
-                if (state.isRecording) {
-                    try { recognition.start(); } catch (e) {}
-                }
-            };
-        }
-
-        function toggleRecording() {
-            if (state.isRecording) {
-                stopRecording();
-            } else {
-                startRecording();
-            }
-        }
-
-        function startRecording() {
-            state.isRecording = true;
-            document.getElementById('mic-icon').className = 'fa-solid fa-stop';
-            document.getElementById('mic-status-label').textContent = 'جاري الاستماع لتلاوتك...';
-            document.getElementById('mic-ripple-1').classList.remove('hidden');
-            document.getElementById('mic-ripple-2').classList.remove('hidden');
-            document.getElementById('live-dot').className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
-            document.getElementById('visualizer-placeholder').classList.add('hidden');
-
-            renderWords();
-
-            if (recognition) {
-                try {
-                    recognition.start();
-                } catch (e) {}
-            } else {
-                showToast('متصفحك لا يدعم التعرف الصوتي المباشر، يمكنك استخدام أزرار المحاكاة للتجربة.', 'info');
-            }
-        }
-
-        function stopRecording() {
-            state.isRecording = false;
-            document.getElementById('mic-icon').className = 'fa-solid fa-microphone';
-            document.getElementById('mic-status-label').textContent = 'ابدأ التلاوة الصوتية';
-            document.getElementById('mic-ripple-1').classList.add('hidden');
-            document.getElementById('mic-ripple-2').classList.add('hidden');
-            document.getElementById('live-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-600';
-            document.getElementById('visualizer-placeholder').classList.remove('hidden');
-
-            if (recognition) {
-                try { recognition.stop(); } catch (e) {}
-            }
-            renderWords();
-        }
-
-        function processSpokenWords(spokenText) {
-            const spokenTokens = spokenText.split(/\s+/).map(normalizeArabic).filter(Boolean);
-            if (!spokenTokens.length || state.currentIndex >= state.flatWords.length) return;
-
-            const lastSpoken = spokenTokens[spokenTokens.length - 1];
-            const expectedWordObj = state.flatWords[state.currentIndex];
-            const expectedNorm = normalizeArabic(expectedWordObj.text);
-
-            if (lastSpoken === expectedNorm || expectedNorm.includes(lastSpoken) && lastSpoken.length >= 2) {
-                advanceCorrectWord();
-            }
-        }
-
-        function simulateReciteStep(isCorrect) {
-            if (state.currentIndex >= state.flatWords.length) {
-                showToast('ما شاء الله! لقد أتممت تلاوة السورة بالكامل.', 'success');
-                return;
-            }
-
-            const currentWord = state.flatWords[state.currentIndex];
-            document.getElementById('live-transcript-text').textContent = isCorrect 
-                ? currentWord.text 
-                : `نطق غير دقيق عند: ${currentWord.text}`;
-
-            if (isCorrect) {
-                advanceCorrectWord();
-            } else {
-                currentWord.status = 'mistake';
-                state.mistakesCount++;
-                renderWords();
-                updateProgressUI();
-                addAiFeedbackMessage(
-                    `تنبيه تصحيح التلاوة عند كلمة <strong class="text-rose-300">"${currentWord.text}"</strong>: يرجى الانتباه لحركة الحرف الأخير ومخرج الحرف بدقة.`,
-                    'mistake'
-                );
-                showToast(`انتبه! هناك ملاحظة في نطق "${currentWord.text}"`, 'error');
-            }
-        }
-
-        function advanceCorrectWord() {
-            const wordObj = state.flatWords[state.currentIndex];
-            wordObj.status = 'correct';
-            state.currentIndex++;
-
-            if (wordObj.isEndOfAyah) {
-                state.stats.versesMastered++;
-                updateDashboardStats();
-            }
-
-            renderWords();
-            updateProgressUI();
-
-            // Completed Surah
-            if (state.currentIndex >= state.flatWords.length) {
-                if (state.isRecording) stopRecording();
-                triggerChargingIndicator('جاري حساب تقييم التلاوة النهائي...', 1200, () => {
-                    showToast('بارك الله فيك! أتممت السورة بنجاح.', 'success');
-                    addAiFeedbackMessage(
-                        `🎉 <strong>أحسنت!</strong> أتممت تلاوة <strong>${QURAN_DATA[state.currentSurahKey].title}</strong> بنجاح. عدد التنبيهات: ${state.mistakesCount}.`,
-                        'success'
-                    );
-                });
-            }
-        }
-
-        function updateProgressUI() {
-            const total = state.flatWords.length || 1;
-            const pct = Math.round((state.currentIndex / total) * 100);
-            document.getElementById('surah-progress-text').textContent = `${pct}%`;
-            document.getElementById('surah-mistakes-text').textContent = state.mistakesCount;
-        }
-
-        function updateDashboardStats() {
-            document.getElementById('stat-verses').textContent = state.stats.versesMastered;
-            document.getElementById('stat-streak').textContent = state.stats.streakDays;
-            
-            const totalAttempts = state.currentIndex + state.mistakesCount;
-            if (totalAttempts > 0) {
-                state.stats.accuracy = Math.max(70, Math.round((state.currentIndex / totalAttempts) * 100));
-            }
-            document.getElementById('stat-accuracy').textContent = `${state.stats.accuracy}%`;
-
-            const goalTarget = 20;
-            const goalCurrent = Math.min(state.stats.versesMastered, goalTarget);
-            document.getElementById('daily-goal-label').textContent = `${goalCurrent} / ${goalTarget}`;
-            document.getElementById('daily-goal-bar').style.width = `${(goalCurrent / goalTarget) * 100}%`;
-        }
-
-        // ==========================================
-        // 7. GEMINI AI TAJWEED & ASSISTANT INTEGRATION
-        // ==========================================
-        function inspectWordTajweed(wordText) {
-            let rule = "حكم تجويدي: احرص على إتمام الحركات (الفتحة والضمة والكسرة) ومراعاة التفخيم والترقيق.";
-            if (wordText.includes("اللَّهِ") || wordText.includes("اللَّهُ")) {
-                rule = "<strong>لفظ الجلالة:</strong> تُفخّم اللام إذا سُبقت بفتح أو ضم، وتُرقّق إذا سُبقت بكسر مثل (بِسْمِ اللَّهِ).";
-            } else if (wordText.includes("الضَّالِّينَ")) {
-                rule = "<strong>مد لازم كلمي مثقل:</strong> يُمد بمقدار 6 حركات لزوماً بسبب مجيء حرف مشدد بعد حرف المد.";
-            } else if (wordText.includes("مِن") || wordText.includes("يَكُن")) {
-                rule = "<strong>أحكام النون الساكنة:</strong> انتبه للإخفاء الحقيقي أو الإدغام حسب الحرف الذي يلي النون الساكنة.";
-            } else if (wordText.includes("الرَّحْمَٰنِ") || wordText.includes("الرَّحِيمِ")) {
-                rule = "<strong>اللام الشمسية والمد العارض للسكون:</strong> الراء مفخمة، وعند الوقف على (الرَّحِيمِ) يُمد المد العارض للسكون 2 أو 4 أو 6 حركات.";
-            }
-            addAiFeedbackMessage(`تحليل الكلمة <strong class="text-amber-300">"${wordText}"</strong>:<br>${rule}`, 'info');
-        }
-
-        async function analyzeCurrentSurahWithAI() {
-            const surah = QURAN_DATA[state.currentSurahKey];
-            triggerChargingIndicator('جاري فحص السورة واستخراج نصائح التجويد...', 1400, async () => {
-                const prompt = `بصفتك معلم تجويد خبير في تطبيق ترتيل AI، أعطِ ملخصاً موجزاً ومركّزاً في 3 نقاط لأهم أحكام التجويد التي يجب الانتباه لها عند تلاوة ${surah.title} باللغة العربية الفصحى بأسلوب مشجع ومختصر.`;
-                const reply = await callGeminiTextAPI(prompt);
-                addAiFeedbackMessage(reply, 'success');
-            });
-        }
-
-        async function askTajweedAI(event) {
-            event.preventDefault();
-            const input = document.getElementById('ai-question-input');
-            const question = input.value.trim();
-            if (!question) return;
-            input.value = '';
-
-            addAiFeedbackMessage(`<span class="text-emerald-400 font-bold">سؤالك:</span> ${question}`, 'user');
-            triggerChargingIndicator('الذكاء الاصطناعي يبحث في علوم التجويد والتفسير...', 1200, async () => {
-                const prompt = `أجب بإيجاز ووضوح باللغة العربية كمساعد قرآني ذكي (ترتيل AI) على هذا السؤال: ${question}`;
-                const reply = await callGeminiTextAPI(prompt);
-                addAiFeedbackMessage(reply, 'success');
-            });
-        }
-
-        async function callGeminiTextAPI(userQuery) {
-            const apiKey = ""; // Canvas provides runtime key automatically
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            try {
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: userQuery }] }],
-                        systemInstruction: {
-                            parts: [{ text: "أنت مساعد قرآني ذكي داخل تطبيق ترتيل AI. إجاباتك مختصرة، دقيقة، ومشكّلة جزئياً لتسهيل القراءة." }]
-                        }
-                    })
-                });
-                const data = await response.json();
-                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (text) {
-                    return text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-amber-300">$1</strong>').replace(/\n/g, '<br>');
-                }
-            } catch (err) {
-                // Fallback smart local response if offline
-            }
-
-            return `<strong>نصيحة ترتيل AI:</strong> احرص على التمهل في القراءة (الترتيل)، وإعطاء كل حرف حقه ومستحقه من الصفات والمخارج، والوقوف عند رؤوس الآيات للتدبر.`;
-        }
-
-        function addAiFeedbackMessage(htmlContent, type = 'info') {
-            const box = document.getElementById('ai-feedback-container');
-            const wrapper = document.createElement('div');
-            wrapper.className = 'p-2.5 rounded-xl border text-xs leading-relaxed ' + (
-                type === 'mistake' ? 'bg-rose-950/50 border-rose-700/50 text-rose-100' :
-                type === 'user' ? 'bg-emerald-900/60 border-emerald-700/50 text-emerald-100' :
-                'bg-emerald-900/40 border-amber-500/30 text-emerald-100'
-            );
-            wrapper.innerHTML = htmlContent;
-            box.prepend(wrapper);
-        }
-
-        // ==========================================
-        // 8. USER AUTHENTICATION UI (SIGN UP / LOGIN)
-        // ==========================================
-        let authMode = 'login';
-
-        function openAuthModal(mode = 'login') {
-            switchAuthTab(mode);
-            const modal = document.getElementById('auth-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeAuthModal() {
-            const modal = document.getElementById('auth-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function switchAuthTab(mode) {
-            authMode = mode;
-            const tabLogin = document.getElementById('tab-login');
-            const tabSignup = document.getElementById('tab-signup');
-            const nameField = document.getElementById('signup-name-field');
-            const title = document.getElementById('auth-modal-title');
-            const submitBtn = document.getElementById('auth-submit-btn');
-
-            if (mode === 'login') {
-                tabLogin.className = 'py-2 rounded-lg text-xs font-bold bg-amber-500 text-emerald-950 transition';
-                tabSignup.className = 'py-2 rounded-lg text-xs font-bold text-emerald-200 hover:text-white transition';
-                nameField.classList.add('hidden');
-                title.textContent = 'تسجيل الدخول إلى ترتيل AI';
-                submitBtn.textContent = 'دخول الآن';
-            } else {
-                tabSignup.className = 'py-2 rounded-lg text-xs font-bold bg-amber-500 text-emerald-950 transition';
-                tabLogin.className = 'py-2 rounded-lg text-xs font-bold text-emerald-200 hover:text-white transition';
-                nameField.classList.remove('hidden');
-                title.textContent = 'إنشاء حساب جديد في ترتيل AI';
-                submitBtn.textContent = 'إنشاء الحساب والبدء';
-            }
-        }
-
-        function handleAuthSubmit(event) {
-            event.preventDefault();
-            const email = document.getElementById('auth-email').value.trim();
-            const nameInput = document.getElementById('auth-name').value.trim();
-            const displayName = authMode === 'signup' && nameInput 
-                ? nameInput 
-                : email.split('@')[0];
-
-            closeAuthModal();
-            triggerChargingIndicator('جاري مصادقة الحساب ومزامنة سجل الحفظ...', 1100, () => {
-                state.user = { name: displayName, email };
-                document.getElementById('auth-buttons-group').classList.add('hidden');
-                const profileGroup = document.getElementById('user-profile-group');
-                profileGroup.classList.remove('hidden');
-                profileGroup.classList.add('flex');
-
-                document.getElementById('header-user-name').textContent = displayName;
-                document.getElementById('header-user-avatar').textContent = displayName.charAt(0).toUpperCase();
-                showToast(`أهلاً بك يا ${displayName}! تم تفعيل المزامنة الذكية.`, 'success');
-            });
-        }
-
-        function logoutUser() {
-            state.user = null;
-            document.getElementById('user-profile-group').classList.add('hidden');
-            document.getElementById('user-profile-group').classList.remove('flex');
-            document.getElementById('auth-buttons-group').classList.remove('hidden');
-            showToast('تم تسجيل الخروج بنجاح.', 'info');
-        }
-
-        // ==========================================
-        // 9. AUDIO WAVEFORM VISUALIZER & TOASTS
-        // ==========================================
-        function initVisualizerCanvas() {
-            const canvas = document.getElementById('audio-visualizer');
-            const ctx = canvas.getContext('2d');
-
-            function resize() {
-                canvas.width = canvas.parentElement.clientWidth;
-                canvas.height = canvas.parentElement.clientHeight;
-            }
-            window.addEventListener('resize', resize);
-            resize();
-
-            let phase = 0;
-            function draw() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                const bars = 28;
-                const barWidth = (canvas.width / bars) * 0.55;
-                const gap = (canvas.width / bars) * 0.45;
-
-                for (let i = 0; i < bars; i++) {
-                    const amplitude = state.isRecording
-                        ? (Math.sin(phase + i * 0.45) * 0.5 + 0.5) * (canvas.height * 0.72) + 6
-                        : 4;
-
-                    const x = i * (barWidth + gap) + gap / 2;
-                    const y = (canvas.height - amplitude) / 2;
-
-                    const grad = ctx.createLinearGradient(0, y, 0, y + amplitude);
-                    grad.addColorStop(0, '#facc15');
-                    grad.addColorStop(1, '#10b981');
-
-                    ctx.fillStyle = state.isRecording ? grad : 'rgba(16, 185, 129, 0.25)';
-                    ctx.beginPath();
-                    ctx.roundRect(x, y, barWidth, amplitude, 4);
-                    ctx.fill();
-                }
-
-                phase += 0.14;
-                visualizerAnimId = requestAnimationFrame(draw);
-            }
-            draw();
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            const colors = {
-                success: 'bg-emerald-900/95 border-amber-400 text-amber-200',
-                error: 'bg-rose-950/95 border-rose-500 text-rose-100',
-                info: 'bg-emerald-900/95 border-emerald-500 text-emerald-100'
-            };
-            const icons = {
-                success: 'fa-circle-check text-amber-400',
-                error: 'fa-circle-exclamation text-rose-400',
-                info: 'fa-circle-info text-emerald-400'
-            };
-
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md text-xs font-bold transition-all duration-300 ${colors[type]}`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base"></i><span>${message}</span>`;
-
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(10px)';
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-    </script>
+  </div>
+
+  <!-- Modal 3: User Authentication (Local + Firebase Ready) -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="auth-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="accountTitle">حساب القارئ وحفظ التقدم</h3>
+        <button class="icon-btn" data-close-modal="auth-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="auth-form" class="stack-form">
+          <div class="form-group">
+            <label data-i18n="nameLabel">الاسم الكامل:</label>
+            <input type="text" id="auth-name" class="input-control" required placeholder="أحمد محمد" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="emailLabel">البريد الإلكتروني:</label>
+            <input type="email" id="auth-email" class="input-control" required placeholder="reader@example.com" />
+          </div>
+          <button type="submit" class="btn btn-primary full-width" data-i18n="continueAccountBtn">متابعة وحفظ الإحصائيات</button>
+        </form>
+        <button id="logout-btn" class="btn btn-outline full-width hidden" style="margin-top: 10px;" data-i18n="logoutBtn">
+          تسجيل الخروج
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
