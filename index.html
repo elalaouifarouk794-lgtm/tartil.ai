@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#b3202e">
 <title>مراجعة الحفظ</title>
 <style>
-:root{color-scheme:light;--bg:#eef3f7;--box:#fff;--ink:#13293d;--main:#1b6ca8}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1b26;--box:#1a2a39;--ink:#e8f0f6;--main:#3d8fcc}}
+:root{color-scheme:light;--bg:#f8f1f1;--box:#fff;--ink:#13293d;--main:#b3202e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1c1214;--box:#2b1c1f;--ink:#e8f0f6;--main:#d6404d}}
 *{box-sizing:border-box}
 body{margin:0;height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
 main{max-width:640px;height:100%;margin:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -29,12 +32,14 @@ button{background:var(--main);color:#fff;cursor:pointer}
 </head>
 <body>
 <main>
+  <button id="install" hidden>تيليشارجي التطبيق</button>
   <form id="auth">
     <h1>مرحبا بيك</h1>
     <input id="email" type="email" placeholder="الإيمايل" required>
     <input id="pass" type="password" placeholder="المودباس (6 حروف على الأقل)" minlength="6" required>
     <button value="login">دخل (Log in)</button>
     <button value="signup">صاوب كونط (Sign up)</button>
+    <button type="button" id="google">دخل بـ Google</button>
     <small id="err" role="alert"></small>
   </form>
   <section id="chat" hidden>
@@ -49,7 +54,7 @@ button{background:var(--main);color:#fff;cursor:pointer}
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // بدل هادي بالكونفيغ ديالك من Firebase Console
@@ -70,6 +75,21 @@ $("auth").onsubmit = async e => {
   $("err").textContent = "";
   try { await fn(auth, $("email").value, $("pass").value); }
   catch (x) { $("err").textContent = "ما صدقاتش: " + x.code; }
+};
+$("google").onclick = async () => {
+  $("err").textContent = "";
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (x) { $("err").textContent = "ما صدقاتش: " + x.code; }
+};
+let installPrompt;
+addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  installPrompt = e;
+  $("install").hidden = false;
+});
+$("install").onclick = async () => {
+  $("install").hidden = true;
+  await installPrompt.prompt();
 };
 $("out").onclick = () => signOut(auth);
 onAuthStateChanged(auth, user => {
