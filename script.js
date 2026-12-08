@@ -1267,7 +1267,162 @@
   // =========================================================================
   // BOOTSTRAP APPLICATION
   // =========================================================================
-  async function init() {
+  async function init() // =========================================================================
+  // AUTHENTICATION MODULE (FIREBASE GOOGLE, EMAIL/PASSWORD, MICROSOFT)
+  // =========================================================================
+  const FIREBASE_CONFIG = {
+    apiKey: '',
+    authDomain: '',
+    projectId: '',
+    appId: ''
+  };
+
+  let authMode = 'signin'; // 'signin' | 'signup'
+  let firebaseAuthInstance = null;
+  let firebaseSdkPromise = null;
+
+  function hasFirebaseConfig() {
+    return Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.authDomain && FIREBASE_CONFIG.projectId);
+  }
+
+  function loadFirebaseAuthSdk() {
+    if (!hasFirebaseConfig()) return Promise.resolve(null);
+    if (firebaseAuthInstance) return Promise.resolve(firebaseAuthInstance);
+    if (firebaseSdkPromise) return firebaseSdkPromise;
+
+    firebaseSdkPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
+      script.onload = () => {
+        const authScript = document.createElement('script');
+        authScript.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js';
+        authScript.onload = () => {
+          if (!window.firebase.apps.length) {
+            window.firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          firebaseAuthInstance = window.firebase.auth();
+          firebaseAuthInstance.onAuthStateChanged((fbUser) => {
+            if (fbUser) {
+              state.user = {
+                uid: fbUser.uid,
+                name: fbUser.displayName || fbUser.email.split('@')[0],
+                email: fbUser.email,
+                provider: fbUser.providerData[0]?.providerId || 'firebase'
+              };
+            } else if (state.user?.provider !== 'local') {
+              state.user = null;
+            }
+            saveState();
+            updateUserProfileUI();
+          });
+          resolve(firebaseAuthInstance);
+        };
+        authScript.onerror = reject;
+        document.head.appendChild(authScript);
+      };
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+
+    return firebaseSdkPromise;
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const isSignUp = mode === 'signup';
+    document.getElementById('tab-signin').classList.toggle('active', !isSignUp);
+    document.getElementById('tab-signup').classList.toggle('active', isSignUp);
+    document.getElementById('signup-name-group').classList.toggle('hidden', !isSignUp);
+    document.getElementById('auth-submit-btn').textContent = isSignUp
+      ? 'إنشاء حساب جديد'
+      : 'تسجيل الدخول';
+  }
+
+  async function handleOAuthSignIn(providerType) {
+    try {
+      const auth = await loadFirebaseAuthSdk();
+      if (auth && window.firebase) {
+        const provider =
+          providerType === 'google'
+            ? new window.firebase.auth.GoogleAuthProvider()
+            : new window.firebase.auth.OAuthProvider('microsoft.com');
+        const cred = await auth.signInWithPopup(provider);
+        state.user = {
+          uid: cred.user.uid,
+          name: cred.user.displayName || cred.user.email,
+          email: cred.user.email,
+          provider: providerType
+        };
+      } else {
+        const label = providerType === 'google' ? 'حساب Google' : 'حساب Microsoft';
+        state.user = {
+          name: label,
+          email: `user@${providerType}.local`,
+          provider: 'local'
+        };
+        showToast('تم الدخول محلياً. أضف مفاتيح FIREBASE_CONFIG لتفعيل المصادقة الحقيقية.', 'warning');
+      }
+
+      saveState();
+      updateUserProfileUI();
+      document.getElementById('auth-modal').classList.add('hidden');
+      showToast(`مرحباً بك، ${state.user.name}`);
+    } catch (err) {
+      showToast(err.message || 'تعذر إتمام تسجيل الدخول.', 'error');
+    }
+  }
+
+  async function handleEmailAuthSubmit(e) {
+    e.preventDefault();
+    const nameInput = document.getElementById('auth-name').value.trim();
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+
+    if (!email || password.length < 6) {
+      showToast('أدخل بريداً إلكترونياً صحيحاً وكلمة مرور من 6 أحرف على الأقل.', 'error');
+      return;
+    }
+
+    try {
+      const auth = await loadFirebaseAuthSdk();
+      if (auth) {
+        if (authMode === 'signup') {
+          const cred = await auth.createUserWithEmailAndPassword(email, password);
+          if (nameInput && cred.user) {
+            await cred.user.updateProfile({ displayName: nameInput });
+          }
+          state.user = {
+            uid: cred.user.uid,
+            name: nameInput || email.split('@')[0],
+            email: cred.user.email,
+            provider: 'password'
+          };
+        } else {
+          const cred = await auth.signInWithEmailAndPassword(email, password);
+          state.user = {
+            uid: cred.user.uid,
+            name: cred.user.displayName || email.split('@')[0],
+            email: cred.user.email,
+            provider: 'password'
+          };
+        }
+      } else {
+        state.user = {
+          name: nameInput || email.split('@')[0],
+          email,
+          provider: 'local'
+        };
+        showToast('تم حفظ الجلسة محلياً. اربط FIREBASE_CONFIG للمصادقة السحابية.', 'warning');
+      }
+
+      saveState();
+      updateUserProfileUI();
+      document.getElementById('auth-modal').classList.add('hidden');
+      showToast(`مرحباً بك، ${state.user.name}`);
+    } catch (err) {
+      showToast(err.message || 'فشل التحقق من البريد أو كلمة المرور.', 'error');
+    }
+  }{
     loadSavedState();
     document.getElementById('language-select').value = state.lang;
     applyLanguage(state.lang);
