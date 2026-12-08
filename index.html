@@ -1,161 +1,240 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#b3202e">
-<title>مراجعة الحفظ</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رفيق الحفظ</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f8f1f1;--box:#fff;--ink:#13293d;--main:#b3202e}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1c1214;--box:#2b1c1f;--ink:#e8f0f6;--main:#d6404d}}
-*{box-sizing:border-box}
-body{margin:0;height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
-main{max-width:640px;height:100%;margin:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-[hidden]{display:none!important}
-input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--main)}
-input{background:var(--box);color:var(--ink);min-width:0}
-button{background:var(--main);color:#fff;cursor:pointer}
-#auth{margin:auto;width:100%;display:grid;gap:10px}
-#chat{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
-#log{flex:1;min-height:0;overflow-y:auto}
-#log p{background:var(--box);padding:10px 14px;border-radius:12px;white-space:pre-wrap}
-#log p.me{background:var(--main);color:#fff}
-#send{display:flex;gap:8px}
-#text{flex:1}
-#log{font-size:28px;line-height:2.4}
-.w{color:transparent;border-bottom:2px dashed var(--main);margin-inline-end:8px;display:inline-block}
-.w.ok{color:var(--ink)}
-.w.miss{color:#d64545}
+:root{--bg:#f6efdc;--page:#fdf8e9;--ink:#1f2a24;--em:#0b4d3b;--gold:#a8843a;--ok:#16794a;--bad:#b3261e;--on:#fff}
+.dark{--bg:#07201a;--page:#0c2b23;--ink:#ece5d0;--em:#5fbf9d;--gold:#d3b36a;--ok:#6fd79a;--bad:#ff8a80;--on:#07201a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px Tajawal,sans-serif;padding-bottom:190px}
+header,nav,footer{display:flex;flex-wrap:wrap;gap:6px;padding:8px;align-items:center;justify-content:center}
+header h1{margin:0 0 0 auto;color:var(--em);font-size:1.3rem}
+button,select,input{font:inherit;color:var(--ink);background:var(--page);border:1px solid var(--gold);border-radius:8px;padding:6px 10px;max-width:100%}
+button{cursor:pointer}button.act{background:var(--em);color:var(--on)}input[type=number]{width:88px}
+main{max-width:820px;margin:8px auto;background:var(--page);border:3px double var(--gold);padding:20px 16px;border-radius:4px}
+#text{font:1.8rem/2.5 'Amiri Quran',serif;text-align:justify}
+h2{font:1.5rem 'Amiri Quran',serif;text-align:center;color:var(--em);border-block:1px solid var(--gold);margin:8px 0}
+.bsm{display:block;text-align:center}.aya.cur{background:#c9a45438}.num{color:var(--gold);cursor:pointer;font-size:.8em}
+.w{cursor:pointer;border-radius:5px}.hide .w:not(.ok,.bad,.peek,.given){color:transparent;background:#8884}
+.w.ok{color:var(--ok)}.w.bad{color:var(--bad);text-decoration:underline wavy}
+footer{position:fixed;bottom:0;inset-inline:0;background:var(--page);border-top:2px solid var(--gold)}
+#msg{width:100%;text-align:center;min-height:1.3em;color:var(--em)}
+dialog{background:var(--page);color:var(--ink);border:2px solid var(--gold);border-radius:12px;width:min(560px,94vw)}
+progress{width:100%;accent-color:var(--em)}.row{padding:6px 0;border-bottom:1px solid #8884;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold)}
 </style>
 </head>
 <body>
-<main>
-  <button id="install" hidden>تيليشارجي التطبيق</button>
-  <form id="auth">
-    <h1>مرحبا بيك</h1>
-    <input id="email" type="email" placeholder="الإيمايل" required>
-    <input id="pass" type="password" placeholder="المودباس (6 حروف على الأقل)" minlength="6" required>
-    <button value="login">دخل (Log in)</button>
-    <button value="signup">صاوب كونط (Sign up)</button>
-    <button type="button" id="google">دخل بـ Google</button>
-    <small id="err" role="alert"></small>
-  </form>
-  <section id="chat" hidden>
-    <button id="out">خرج</button>
-    <label>رقم السورة (1 حتى 114) <input id="num" type="number" min="1" max="114" value="112"></label>
-    <button id="load">جيب السورة</button>
-    <div id="log"></div>
-    <p id="msg" role="status"></p>
-    <button id="mic">بدا القراية</button>
-    <button id="skip">بيّن الكلمة الجاية</button>
-  </section>
-</main>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+<header><h1>رفيق الحفظ</h1><button id="statsBtn">تقدّمي</button><button id="theme">ليلي / نهاري</button></header>
+<nav>
+<select id="surah" aria-label="السورة"></select><select id="juz" aria-label="الجزء"><option value="">الجزء</option></select>
+<input id="page" type="number" min="1" max="604" placeholder="الصفحة">
+<input id="q" type="search" placeholder="ابحث في الآيات"><button id="find">بحث</button><button id="voiceFind">🎙 بحث صوتي</button>
+</nav>
+<nav><button id="hideBtn">إخفاء الآيات</button><button id="recite">🎤 ابدأ التسميع</button><button id="test">اختبار عشوائي</button><button id="rec">⏺ سجّل تلاوتي</button><span id="recBox"></span></nav>
+<main><div id="text"></div></main>
+<footer>
+<div id="msg" role="status"></div>
+<select id="reader" aria-label="القارئ"></select>
+<button id="prev">السابقة</button><button id="play" class="act">تشغيل</button><button id="next">التالية</button>
+<select id="rep" aria-label="تكرار الآية"><option value="1">بلا تكرار</option><option value="3">كرر 3</option><option value="5">كرر 5</option><option value="10">كرر 10</option><option value="999">تكرار مستمر</option></select>
+<select id="speed" aria-label="السرعة"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select>
+<button id="dlA">⬇ الآية</button><button id="dlS">⬇ السورة</button>
+</footer>
+<dialog id="dlg"><div id="dbody"></div><form method="dialog"><button>إغلاق</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id),API='https://api.alquran.cloud/v1/',ED='quran-simple';
+const readers=[['مشاري العفاسي','Alafasy_128kbps','server8.mp3quran.net/afs'],['محمود خليل الحصري','Husary_128kbps','server13.mp3quran.net/husr'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps','server10.mp3quran.net/minsh'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps','server7.mp3quran.net/basit'],['ماهر المعيقلي','MaherAlMuaiqly128kbps','server12.mp3quran.net/maher']];
+let ayahs=[],words=[],ptr=0,cur=0,count=0,testing=null,audio=new Audio(),listener=null,recorder=null;
+const today=(d=new Date())=>d.toLocaleDateString('en-CA');
+let S={goal:10,days:{},errors:[],theme:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('rafiq')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('rafiq',JSON.stringify(S))}catch(e){say('تعذر حفظ التقدم في هذا المتصفح')}};
+const say=t=>$('msg').textContent=t;
+const norm=s=>s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-ي ]/g,'').trim();
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+async function get(path){const r=await fetch(API+path);if(!r.ok)throw Error(r.status);return(await r.json()).data}
 
-// بدل هادي بالكونفيغ ديالك من Firebase Console
-const firebaseConfig = {
-  apiKey: "AIzaSyCtqAFq7MtrTX9K7G8nDQltDlrTsX7W_7o",
-  authDomain: "tartil-ai-29798.firebaseapp.com",
-  projectId: "tartil-ai-29798",
-  storageBucket: "tartil-ai-29798.firebasestorage.app",
-  messagingSenderId: "633720309212",
-  appId: "1:633720309212:web:67e020ca2313380eb7fb19"
-};
-const auth = getAuth(initializeApp(firebaseConfig));
-const $ = id => document.getElementById(id);
-
-$("auth").onsubmit = async e => {
-  e.preventDefault();
-  const fn = e.submitter?.value === "signup" ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
-  $("err").textContent = "";
-  try { await fn(auth, $("email").value, $("pass").value); }
-  catch (x) { $("err").textContent = "ما صدقاتش: " + x.code; }
-};
-$("google").onclick = async () => {
-  $("err").textContent = "";
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch (x) { $("err").textContent = "ما صدقاتش: " + x.code; }
-};
-let installPrompt;
-addEventListener("beforeinstallprompt", e => {
-  e.preventDefault();
-  installPrompt = e;
-  $("install").hidden = false;
-});
-$("install").onclick = async () => {
-  $("install").hidden = true;
-  await installPrompt.prompt();
-};
-$("out").onclick = () => signOut(auth);
-onAuthStateChanged(auth, user => {
-  $("auth").hidden = !!user;
-  $("chat").hidden = !user;
-  rec?.stop();
-});
-
-let words = [], pos = 0, rec;
-const clean = w => w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\ufeff]/g, "")
-  .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
-
-$("load").onclick = async () => {
-  rec?.stop();
-  words = []; pos = 0;
-  $("log").replaceChildren();
-  $("msg").textContent = "كنجيب السورة...";
-  try {
-    const n = Number($("num").value);
-    const r = await fetch(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`);
-    const { data } = await r.json();
-    data.ayahs.forEach((ayah, i) => {
-      let list = ayah.text.trim().split(/\s+/);
-      if (i === 0 && n !== 1 && n !== 9 && clean(list[0]) === "بسم") list = list.slice(4);
-      for (const w of list.filter(clean)) {
-        const el = document.createElement("span");
-        el.className = "w";
-        el.textContent = w;
-        $("log").append(el);
-        words.push({ el, key: clean(w) });
-      }
-      $("log").append(`﴿${ayah.numberInSurah}﴾ `);
+async function load(path,target){
+  say('جارٍ التحميل…');stopAll();
+  try{
+    const d=await get(path);
+    ayahs=d.ayahs.map(a=>({...a,surah:a.surah||{number:d.number,name:d.name}}));
+    testing=null;cur=Math.max(0,ayahs.findIndex(a=>a.numberInSurah===target));
+    render();say('');
+  }catch(e){say('تعذر جلب النص. تحقق من الاتصال بالإنترنت ثم أعد الاختيار.')}
+}
+function render(){
+  const box=$('text');box.textContent='';words=[];ptr=0;
+  ayahs.forEach((a,i)=>{
+    let t=a.text.replace('\uFEFF','').trim().split(/\s+/);
+    if(a.numberInSurah===1){
+      box.append(el('h2','',a.surah.name));
+      if(![1,9].includes(a.surah.number)&&norm(t[0])==='بسم')box.append(el('span','bsm',t.splice(0,4).join(' ')));
+    }
+    const s=el('span','aya');s.id='a'+i;
+    t.forEach(w=>{
+      if(!norm(w)){s.append(w+' ');return}
+      const x=el('span','w'+(testing&&i===0?' given':''),w),o={el:x,n:norm(w),raw:w,a:i};
+      if(!(testing&&i===0))words.push(o);
+      x.onclick=()=>{
+        cur=i;mark();
+        if(x.classList.contains('bad'))say(o.said?`قلتَ «${o.said}» والصواب «${w}»`:`تجاوزتَ الكلمة «${w}»`);
+        else if($('text').classList.contains('hide')){x.classList.add('peek');o.peek=true;if(words[ptr]===o){ptr++;check(i)}}
+      };
+      s.append(x,' ');
     });
-    $("msg").textContent = data.name;
-  } catch { $("msg").textContent = "ما قدرتش نجيب السورة. شوف الكونيكسيون والرقم."; }
-};
+    const n=el('span','num','﴿'+a.numberInSurah.toLocaleString('ar-EG')+'﴾ ');
+    n.onclick=()=>{cur=i;play()};s.append(n);box.append(s);
+  });
+  mark();
+}
+function mark(){document.querySelectorAll('.aya').forEach((e,i)=>e.classList.toggle('cur',i===cur))}
 
-function check(spoken) {
-  for (const s of spoken.split(/\s+/).map(clean)) {
-    const hit = words.slice(pos, pos + 3).findIndex(w => w.key === s);
-    if (hit < 0) { $("msg").textContent = "سمعت: " + s; continue; }
-    words.slice(pos, pos + hit).forEach(w => w.el.classList.add("miss"));
-    words[pos + hit].el.classList.add("ok");
-    pos += hit + 1;
+/* التلاوة والتحميل */
+const pad=n=>String(n).padStart(3,'0');
+const file=a=>pad(a.surah.number)+pad(a.numberInSurah)+'.mp3';
+const url=a=>`https://everyayah.com/data/${readers[$('reader').value][1]}/${file(a)}`;
+function play(again){
+  if(!ayahs[cur])return;
+  if(!again)count=0;
+  audio.src=url(ayahs[cur]);audio.playbackRate=+$('speed').value;
+  audio.play().catch(()=>say('تعذر تشغيل الصوت. جرّب قارئًا آخر أو تحقق من الاتصال.'));
+  mark();$('a'+cur).scrollIntoView({block:'center',behavior:'smooth'});
+}
+audio.onplay=()=>$('play').textContent='إيقاف مؤقت';
+audio.onpause=()=>$('play').textContent='تشغيل';
+audio.onended=()=>{if(++count<+$('rep').value)play(true);else if(cur<ayahs.length-1){cur++;play()}};
+$('play').onclick=()=>{if(!audio.paused)audio.pause();else if(ayahs[cur]&&audio.src===url(ayahs[cur])&&!audio.ended)audio.play();else play()};
+const step=d=>{cur=Math.min(ayahs.length-1,Math.max(0,cur+d));play()};
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+$('speed').onchange=()=>audio.playbackRate=+$('speed').value;
+$('reader').onchange=()=>{audio.pause();audio.removeAttribute('src')};
+function saveAs(href,name){const a=el('a');a.href=href;a.download=name;a.target='_blank';document.body.append(a);a.click();a.remove()}
+async function download(u,name){
+  say('جارٍ تجهيز الملف…');
+  try{const r=await fetch(u);if(!r.ok)throw 0;const o=URL.createObjectURL(await r.blob());saveAs(o,name);setTimeout(()=>URL.revokeObjectURL(o),60000);say('بدأ التحميل')}
+  catch(e){saveAs(u,name);say('فُتح الملف في صفحة جديدة، احفظه من قائمتها')}
+}
+$('dlA').onclick=()=>ayahs[cur]&&download(url(ayahs[cur]),file(ayahs[cur]));
+$('dlS').onclick=()=>{const a=ayahs[cur];if(a)download(`https://${readers[$('reader').value][2]}/${pad(a.surah.number)}.mp3`,`surah-${pad(a.surah.number)}.mp3`)};
+
+/* التعرف الصوتي */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const micErr={'not-allowed':'اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح','audio-capture':'لم يُعثر على ميكروفون','network':'التعرف الصوتي يحتاج إلى اتصال بالإنترنت','no-speech':'لم يُسمع صوت، اقترب من الميكروفون','service-not-allowed':'خدمة التعرف الصوتي غير متاحة في هذا المتصفح'};
+function listen(onText,continuous){
+  if(!SR){say('متصفحك لا يدعم التعرف الصوتي. استخدم Chrome أو Edge، أو اكشف الكلمات بالضغط.');return}
+  stopListen();audio.pause();
+  const r=new SR();let on=true;r.lang='ar-SA';r.continuous=continuous;
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)onText(e.results[i][0].transcript)};
+  r.onerror=e=>{say(micErr[e.error]||'توقف التعرف الصوتي، حاول مجددًا');if(e.error!=='no-speech')on=false};
+  r.onend=()=>{if(on&&continuous)try{r.start();return}catch(e){}if(listener===api)stopListen()};
+  const api={stop(){on=false;r.abort()}};listener=api;
+  try{r.start();say('أستمع إليك…')}catch(e){say('تعذر تشغيل الميكروفون')}
+}
+function stopListen(){const l=listener;listener=null;l&&l.stop();$('recite').textContent='🎤 ابدأ التسميع';$('recite').classList.remove('act')}
+function stopAll(){stopListen();audio.pause();if(recorder&&recorder.state==='recording')recorder.stop()}
+function wrong(o,said){
+  o.el.classList.add('bad');o.said=said;o.err=true;
+  const a=ayahs[o.a];S.errors.unshift({s:a.surah.number,n:a.numberInSurah,name:a.surah.name,w:o.raw,said});S.errors=S.errors.slice(0,100);save();
+}
+function hear(text){
+  norm(text).split(/\s+/).forEach(s=>{
+    const o=words[ptr];if(!o||!s)return;
+    if(s===o.n){if(!o.err)o.el.classList.add('ok');ptr++;check(o.a);return}
+    if(words[ptr-1]?.n===s)return;
+    const j=[1,2].find(k=>words[ptr+k]?.n===s);
+    if(j){for(let k=0;k<j;k++){const m=words[ptr++];if(!m.err)wrong(m,'');check(m.a)}words[ptr].el.classList.add('ok');check(words[ptr++].a)}
+    else{if(!o.err)wrong(o,s);say('راجع الكلمة الملونة بالأحمر، ثم أعدها أو اضغطها')}
+  });
+}
+function check(i){
+  if(words[ptr]?.a!==i){
+    const list=words.filter(w=>w.a===i);
+    if(list.every(w=>!w.peek&&!w.err)){const a=ayahs[i],d=S.days[today()]||=[],k=a.surah.number+':'+a.numberInSurah;if(!d.includes(k)){d.push(k);save()}}
+  }
+  if(words[ptr]){cur=words[ptr].a;mark()}
+  else if(words.length){
+    const good=words.filter(w=>!w.peek&&!w.err).length;
+    stopListen();say(`${testing?'نتيجة الاختبار':'أتممت المقطع'}: ${Math.round(good/words.length*100)}٪ (${good} من ${words.length} كلمة دون خطأ أو تلميح)`);
   }
 }
-
-$("skip").onclick = () => words[pos++]?.el.classList.add("miss");
-
-$("mic").onclick = () => {
-  if (rec) return rec.stop();
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return $("msg").textContent = "هاد المتصفح ما كيدعمش الصوت. جرب Chrome.";
-  if (!words.length) return $("msg").textContent = "جيب السورة هي اللولة.";
-  rec = new SR();
-  rec.lang = "ar-SA";
-  rec.continuous = true;
-  rec.onresult = e => {
-    for (let i = e.resultIndex; i < e.results.length; i++)
-      if (e.results[i].isFinal) check(e.results[i][0].transcript.trim());
-  };
-  rec.onerror = e => $("msg").textContent = "مشكل فالميكرو: " + e.error;
-  rec.onend = () => { rec = null; $("mic").textContent = "بدا القراية"; };
-  rec.start();
-  $("mic").textContent = "حبس";
+const setHide=v=>{$('text').classList.toggle('hide',v);$('hideBtn').classList.toggle('act',v)};
+$('hideBtn').onclick=()=>setHide(!$('text').classList.contains('hide'));
+$('recite').onclick=()=>{
+  if(listener){stopListen();say('توقف التسميع');return}
+  if(!words[ptr])render();
+  if(!testing){while(words[ptr]&&words[ptr].a<cur)ptr++}
+  setHide(true);listen(hear,true);
+  if(listener){$('recite').textContent='⏹ أوقف التسميع';$('recite').classList.add('act')}
 };
+
+/* الاختبار: آية معطاة ثم إكمال ثلاث بعدها */
+$('test').onclick=async()=>{
+  const n=+$('surah').value;await load(`surah/${n}/${ED}`);
+  if(!ayahs.length||ayahs[0].surah.number!==n)return;
+  if(ayahs.length<2){say('اختر سورة فيها آيتان على الأقل');return}
+  const i=Math.floor(Math.random()*(ayahs.length-1));
+  ayahs=ayahs.slice(i,i+4);testing=true;cur=0;setHide(true);render();
+  say('أكمل ما بعد الآية الظاهرة: اضغط «ابدأ التسميع» أو اكشف الكلمات');
+};
+
+/* تسجيل المستخدم */
+$('rec').onclick=async()=>{
+  if(recorder?.state==='recording'){recorder.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){say('متصفحك لا يدعم التسجيل');return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];
+    recorder=new MediaRecorder(stream);
+    recorder.ondataavailable=e=>parts.push(e.data);
+    recorder.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());$('rec').textContent='⏺ سجّل تلاوتي';
+      const type=recorder.mimeType,u=URL.createObjectURL(new Blob(parts,{type})),p=el('audio'),b=el('button','','⬇ حمّل تسجيلي');
+      p.controls=true;p.src=u;b.onclick=()=>saveAs(u,'tilawati.'+(type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm'));
+      $('recBox').replaceChildren(p,b);
+    };
+    recorder.start();$('rec').textContent='⏹ أنهِ التسجيل';
+  }catch(e){say('تعذر الوصول إلى الميكروفون. تأكد من منح الإذن.')}
+};
+
+/* البحث */
+function dialog(...nodes){$('dbody').replaceChildren(...nodes);$('dlg').open||$('dlg').showModal()}
+function row(text,s,n){const r=el('div','row',text);r.tabIndex=0;r.onclick=r.onkeydown=e=>{if(e.key&&e.key!=='Enter')return;$('dlg').close();$('surah').value=s;load(`surah/${s}/${ED}`,n).then(()=>$('a'+cur)?.scrollIntoView({block:'center'}))};return r}
+async function search(q){
+  q=norm(q);if(!q)return;say('جارٍ البحث…');
+  try{const d=await get(`search/${encodeURIComponent(q)}/all/quran-simple-clean`);say('');
+    dialog(el('h3','',`النتائج: ${d.count}`),...d.matches.slice(0,40).map(m=>row(`${m.text} (${m.surah.name}، ${m.numberInSurah})`,m.surah.number,m.numberInSurah)));
+  }catch(e){say('لا توجد نتائج. جرّب كلمات أقل، أو تحقق من الاتصال.')}
+}
+$('find').onclick=()=>search($('q').value);
+$('q').onkeydown=e=>e.key==='Enter'&&search($('q').value);
+$('voiceFind').onclick=()=>listen(t=>{$('q').value=t;stopListen();search(t)},false);
+
+/* التقدم */
+function stats(){
+  const d=new Date();let streak=0;
+  if(!S.days[today(d)]?.length)d.setDate(d.getDate()-1);
+  while(S.days[today(d)]?.length){streak++;d.setDate(d.getDate()-1)}
+  const n=(S.days[today()]||[]).length,bar=el('progress'),goal=el('input'),label=el('label','','الهدف اليومي (آيات): ');
+  bar.max=S.goal;bar.value=n;goal.type='number';goal.min=1;goal.value=S.goal;label.append(goal);
+  goal.onchange=()=>{S.goal=Math.max(1,+goal.value||10);save();stats()};
+  dialog(el('h3','',`أيام المواظبة: ${streak}`),el('p','',`أتممت اليوم ${n} من ${S.goal} آيات`),bar,label,el('h3','','أخطاء للمراجعة'),
+    ...(S.errors.length?S.errors.slice(0,30).map(e=>row(`${e.w} — ${e.said?'قلت: '+e.said:'تجاوزتها'} (${e.name}، ${e.n})`,e.s,e.n)):[el('p','','لا أخطاء مسجلة بعد. ابدأ التسميع لتظهر هنا.')]));
+}
+$('statsBtn').onclick=stats;
+
+/* البدء */
+const setTheme=t=>document.documentElement.classList.toggle('dark',t==='dark');
+setTheme(S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('theme').onclick=()=>{S.theme=document.documentElement.classList.contains('dark')?'light':'dark';setTheme(S.theme);save()};
+readers.forEach((r,i)=>$('reader').add(new Option(r[0],i)));
+for(let i=1;i<=30;i++)$('juz').add(new Option('الجزء '+i,i));
+$('surah').onchange=()=>load(`surah/${$('surah').value}/${ED}`);
+$('juz').onchange=()=>$('juz').value&&load(`juz/${$('juz').value}/${ED}`);
+$('page').onchange=()=>{const p=+$('page').value;p>=1&&p<=604?load(`page/${p}/${ED}`):say('أدخل رقم صفحة بين 1 و604')};
+get('surah').then(l=>l.forEach(s=>$('surah').add(new Option(s.number+'. '+s.name,s.number)))).catch(()=>say('تعذر جلب فهرس السور. أعد تحميل الصفحة.'));
+load('surah/1/'+ED);
 </script>
 </body>
 </html>
