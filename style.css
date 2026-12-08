@@ -1,875 +1,343 @@
-:root {
-  --bg-navy-950: #040d17;
-  --bg-navy-900: #081626;
-  --bg-navy-800: #0e2238;
-  --bg-card: rgba(14, 34, 56, 0.75);
-  --border-glass: rgba(255, 255, 255, 0.09);
-
-  --emerald-500: #10b981;
-  --emerald-400: #34d399;
-  --emerald-glow: rgba(16, 185, 129, 0.25);
-
-  --gold-400: #fbbf24;
-  --amber-500: #f59e0b;
-  --red-500: #ef4444;
-  --red-bg: rgba(239, 68, 68, 0.16);
-  --yellow-bg: rgba(245, 158, 11, 0.18);
-  --green-bg: rgba(16, 185, 129, 0.18);
-
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-
-  --font-ui: 'Tajawal', system-ui, sans-serif;
-  --font-quran: 'Amiri Quran', 'Amiri', serif;
-
-  --radius-lg: 18px;
-  --radius-md: 12px;
-  --radius-sm: 8px;
-  --transition: 0.2s ease;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  background: radial-gradient(circle at top right, #0d2b3e 0%, var(--bg-navy-950) 58%);
-  color: var(--text-primary);
-  font-family: var(--font-ui);
-  min-height: 100vh;
-  overflow-x: hidden;
-  line-height: 1.6;
-}
-
-.top-loader {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  z-index: 9999;
-  pointer-events: none;
-}
-
-.top-loader-bar {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, var(--emerald-500), var(--gold-400));
-  box-shadow: 0 0 12px var(--emerald-500);
-  transition: width 0.25s ease, opacity 0.25s ease;
-}
-
-.toast-container {
-  position: fixed;
-  top: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9000;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: min(92vw, 440px);
-}
-
-.toast {
-  background: var(--bg-navy-800);
-  border: 1px solid var(--border-glass);
-  border-inline-start: 4px solid var(--emerald-500);
-  color: var(--text-primary);
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-  font-size: 0.92rem;
-}
-
-.toast.error { border-inline-start-color: var(--red-500); }
-.toast.warning { border-inline-start-color: var(--amber-500); }
-
-.app-shell {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  min-height: 100vh;
-}
-
-.sidebar {
-  background: rgba(6, 18, 30, 0.92);
-  border-inline-end: 1px solid var(--border-glass);
-  backdrop-filter: blur(16px);
-  padding: 20px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
-  z-index: 100;
-}
-
-.sidebar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--emerald-500), #047857);
-  display: grid;
-  place-items: center;
-  font-size: 1.25rem;
-}
-
-.brand-title {
-  font-size: 1.2rem;
-  font-weight: 800;
-}
-
-.brand-subtitle {
-  font-size: 0.78rem;
-  color: var(--emerald-400);
-  display: block;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.stat-box {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-sm);
-  padding: 10px 6px;
-  text-align: center;
-}
-
-.stat-value {
-  display: block;
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--gold-400);
-}
-
-.stat-label {
-  font-size: 0.72rem;
-  color: var(--text-secondary);
-}
-
-.nav-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 11px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 0.92rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: right;
-  transition: var(--transition);
-}
-
-.nav-item:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-primary);
-}
-
-.nav-item.active {
-  background: var(--green-bg);
-  border-color: rgba(16, 185, 129, 0.35);
-  color: var(--emerald-400);
-}
-
-.engine-status-card {
-  margin-top: auto;
-  background: rgba(4, 13, 23, 0.75);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-md);
-  padding: 12px;
-}
-
-.engine-status-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  margin-bottom: 4px;
-}
-
-.dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.dot-green {
-  background: var(--emerald-500);
-  box-shadow: 0 0 8px var(--emerald-500);
-}
-
-.engine-desc {
-  font-size: 0.76rem;
-  color: var(--text-secondary);
-  line-height: 1.45;
-}
-
-.main-content {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 130px;
-}
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgba(4, 13, 23, 0.85);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border-glass);
-  padding: 12px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.topbar-left,
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.surah-selector-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.select-control,
-.input-control {
-  background: var(--bg-navy-800);
-  color: var(--text-primary);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-sm);
-  padding: 8px 12px;
-  font-family: inherit;
-  font-size: 0.9rem;
-  outline: none;
-}
-
-.select-control:focus,
-.input-control:focus {
-  border-color: var(--emerald-500);
-}
-
-.btn {
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 9px 16px;
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: var(--transition);
-}
-
-.btn-sm { padding: 6px 11px; font-size: 0.82rem; }
-.full-width { width: 100%; }
-
-.btn-primary {
-  background: linear-gradient(135deg, var(--emerald-500), #059669);
-  color: #fff;
-  box-shadow: 0 4px 14px var(--emerald-glow);
-}
-
-.btn-glass {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-primary);
-  border: 1px solid var(--border-glass);
-}
-
-.btn-glass:hover { background: rgba(255, 255, 255, 0.12); }
-
-.btn-emerald-outline {
-  background: var(--green-bg);
-  color: var(--emerald-400);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-}
-
-.btn-amber {
-  background: var(--amber-500);
-  color: #040d17;
-}
-
-.icon-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-glass);
-  color: var(--text-primary);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-.toggle-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-glass);
-  padding: 5px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-  font-size: 0.84rem;
-  user-select: none;
-}
-
-.toggle-chip input { display: none; }
-
-.toggle-slider {
-  width: 32px;
-  height: 18px;
-  background: #334155;
-  border-radius: 999px;
-  position: relative;
-  transition: var(--transition);
-}
-
-.toggle-slider::after {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #fff;
-  top: 2px;
-  left: 2px;
-  transition: var(--transition);
-}
-
-.toggle-chip input:checked + .toggle-slider {
-  background: var(--emerald-500);
-}
-
-.toggle-chip input:checked + .toggle-slider::after {
-  transform: translateX(14px);
-}
-
-.workspace-view {
-  max-width: 980px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 22px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.hidden { display: none !important; }
-
-.surah-banner {
-  background: linear-gradient(145deg, rgba(16, 185, 129, 0.13), rgba(14, 34, 56, 0.85));
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  border-radius: var(--radius-lg);
-  padding: 22px;
-  text-align: center;
-}
-
-.surah-banner-meta {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.badge {
-  background: rgba(16, 185, 129, 0.2);
-  color: var(--emerald-400);
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.badge-muted {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-secondary);
-}
-
-.surah-arabic-heading {
-  font-family: var(--font-quran);
-  font-size: 2.1rem;
-  color: var(--gold-400);
-  font-weight: 400;
-}
-
-.surah-intl-heading {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-}
-
-.bismillah {
-  font-family: var(--font-quran);
-  font-size: 1.65rem;
-  color: var(--text-primary);
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-glass);
-}
-
-.reciter-toolbar {
-  background: var(--bg-card);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-md);
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.reciter-select-wrap,
-.reciter-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.reciter-label {
-  font-size: 0.84rem;
-  color: var(--text-secondary);
-}
-
-.mushaf-card {
-  background: rgba(8, 22, 38, 0.88);
-  border: 1px solid rgba(251, 191, 36, 0.18);
-  border-radius: var(--radius-lg);
-  padding: 28px 26px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-  min-height: 280px;
-}
-
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 46px 0;
-  gap: 12px;
-  color: var(--text-secondary);
-}
-
-.spinner {
-  width: 34px;
-  height: 34px;
-  border: 3px solid rgba(255, 255, 255, 0.12);
-  border-top-color: var(--emerald-500);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.verses-flow {
-  font-family: var(--font-quran);
-  font-size: clamp(1.65rem, 3vw, 2.25rem);
-  line-height: 2.45;
-  text-align: justify;
-  word-spacing: 4px;
-}
-
-.ayah-block {
-  display: inline;
-  padding: 4px 2px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.ayah-block.active-ayah {
-  background: rgba(16, 185, 129, 0.09);
-  box-shadow: inset 0 -2px 0 rgba(16, 185, 129, 0.45);
-}
-
-.q-word {
-  display: inline-block;
-  padding: 0 4px;
-  margin: 0 1px;
-  border-radius: 6px;
-  transition: all 0.18s ease;
-}
-
-.q-word.current-target {
-  border-bottom: 2px dashed var(--gold-400);
-}
-
-.q-word.status-green {
-  color: var(--emerald-400);
-  background: var(--green-bg);
-}
-
-.q-word.status-yellow {
-  color: var(--gold-400);
-  background: var(--yellow-bg);
-}
-
-.q-word.status-red {
-  color: #fca5a5;
-  background: var(--red-bg);
-  text-decoration: underline wavy var(--red-500);
-}
-
-.verses-flow.memorization-hidden .q-word:not(.status-green):not(.revealed-hint) {
-  color: transparent;
-  background: rgba(255, 255, 255, 0.07);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-  user-select: none;
-}
-
-.verses-flow.memorization-hidden .q-word.current-target:not(.status-green) {
-  background: rgba(251, 191, 36, 0.16);
-  border-bottom: 2px solid var(--gold-400);
-}
-
-.ayah-end-symbol {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-ui);
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--gold-400);
-  border: 1px solid rgba(251, 191, 36, 0.45);
-  border-radius: 50%;
-  min-width: 30px;
-  height: 30px;
-  padding: 0 6px;
-  margin: 0 6px;
-  vertical-align: middle;
-}
-
-.telemetry-panel {
-  background: var(--bg-card);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-md);
-  padding: 14px 18px;
-}
-
-.telemetry-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: 0.84rem;
-  color: var(--text-secondary);
-}
-
-.legend {
-  display: flex;
-  gap: 12px;
-}
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  display: inline-block;
-}
-
-.swatch.green { background: var(--emerald-500); }
-.swatch.yellow { background: var(--amber-500); }
-.swatch.red { background: var(--red-500); }
-
-.transcript-box {
-  background: rgba(4, 13, 23, 0.7);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-sm);
-  padding: 10px 14px;
-  min-height: 46px;
-  font-size: 1.05rem;
-  color: var(--emerald-400);
-}
-
-.placeholder-text {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-.hesitation-bar {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-glass);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.88rem;
-  color: var(--gold-400);
-}
-
-.recitation-dock {
-  position: fixed;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(94vw, 720px);
-  background: rgba(8, 22, 38, 0.94);
-  backdrop-filter: blur(18px);
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  border-radius: 999px;
-  padding: 10px 22px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
-  z-index: 80;
-}
-
-#audio-visualizer {
-  border-radius: 999px;
-  background: rgba(4, 13, 23, 0.6);
-  max-width: 180px;
-}
-
-.dock-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.mic-btn {
-  background: linear-gradient(135deg, var(--emerald-500), #047857);
-  color: #fff;
-  border: none;
-  border-radius: 999px;
-  padding: 11px 22px;
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 800;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 6px 22px var(--emerald-glow);
-}
-
-.mic-btn.recording {
-  background: linear-gradient(135deg, #ef4444, #b91c1c);
-  box-shadow: 0 0 24px rgba(239, 68, 68, 0.5);
-}
-
-.mic-status {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.section-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.muted-text { color: var(--text-secondary); }
-
-.revision-controls {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  align-items: end;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.form-group label {
-  font-size: 0.84rem;
-  color: var(--text-secondary);
-}
-
-.progress-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.progress-item-card {
-  background: rgba(4, 13, 23, 0.65);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-sm);
-  padding: 12px;
-}
-
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 500;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-}
-
-.modal-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(2, 6, 12, 0.78);
-  backdrop-filter: blur(6px);
-}
-
-.modal-card {
-  position: relative;
-  background: var(--bg-navy-900);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-lg);
-  width: min(95vw, 820px);
-  max-height: 86vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.modal-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border-glass);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.modal-search-bar {
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--border-glass);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.filter-pills {
-  display: flex;
-  gap: 8px;
-}
-
-.pill {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-glass);
-  color: var(--text-secondary);
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-
-.pill.active {
-  background: var(--emerald-500);
-  color: #fff;
-  border-color: var(--emerald-500);
-}
-
-.surah-grid {
-  padding: 16px 20px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 10px;
-  overflow-y: auto;
-}
-
-.surah-card-item {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-md);
-  padding: 12px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-}
-
-.surah-card-item:hover {
-  border-color: var(--emerald-500);
-  background: rgba(16, 185, 129, 0.08);
-}
-
-.surah-num-badge {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: rgba(16, 185, 129, 0.16);
-  color: var(--emerald-400);
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: 0.85rem;
-}
-
-.mobile-only { display: none; }
-
-@media (max-width: 900px) {
-  .app-shell { grid-template-columns: 1fr; }
-  .sidebar {
-    position: fixed;
-    right: 0;
-    transform: translateX(105%);
-    transition: transform 0.25s ease;
-    width: 280px;
-  }
-  .sidebar.open { transform: translateX(0) !important; }
-  .mobile-only { display: grid; }
-  .recitation-dock {
-    border-radius: 22px;
-    flex-direction: column;
-    padding: 12px 16px;
-    gap: 8px;
-  }
-  #audio-visualizer { max-width: 100%; height: 32px; }
-}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06121e" />
+  <title>Quran AI — مساعد التلاوة والحفظ الذكي</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Progress & Loading Bar -->
+  <div id="top-loader" class="top-loader" aria-hidden="true">
+    <div id="top-loader-bar" class="top-loader-bar"></div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation (Desktop) / Drawer (Mobile) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3L2 9l10 6 10-6-10-6z" />
+              <path d="M2 15l10 6 10-6" />
+              <path d="M12 15v6" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Quran AI</h1>
+            <span class="brand-subtitle" data-i18n="brandSubtitle">المصحف التفاعلي الذكي</span>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close Menu">✕</button>
+      </div>
+
+      <!-- User Profile Card -->
+      <div class="profile-card">
+        <div class="profile-info">
+          <div id="user-avatar" class="avatar">ق</div>
+          <div class="profile-meta">
+            <strong id="user-display-name" data-i18n="guestUser">قارئ زائر</strong>
+            <span id="user-auth-status" class="status-pill" data-i18n="localMode">حفظ محلي</span>
+          </div>
+        </div>
+        <button id="open-auth-btn" class="btn btn-sm btn-outline" data-i18n="signInBtn">تسجيل الدخول</button>
+      </div>
+
+      <!-- Quick Stats Dashboard -->
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-value" id="stat-verses-read">0</span>
+          <span class="stat-label" data-i18n="versesVerified">آية متقنة</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-accuracy">100%</span>
+          <span class="stat-label" data-i18n="accuracyRate">دقة المطابقة</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-streak">1</span>
+          <span class="stat-label" data-i18n="dayStreak">أيام المتابعة</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="mushaf">
+          <span>📖</span> <span data-i18n="navMushaf">المصحف والتلاوة الحية</span>
+        </button>
+        <button class="nav-item" id="open-surah-modal-btn">
+          <span>📑</span> <span data-i18n="navIndex">فهرس السور (114)</span>
+        </button>
+        <button class="nav-item" data-view="revision">
+          <span>🧠</span> <span data-i18n="navRevision">جلسات المراجعة والحفظ</span>
+        </button>
+        <button class="nav-item" id="open-settings-btn">
+          <span>⚙️</span> <span data-i18n="navEngine">إعدادات محرك AI والصوت</span>
+        </button>
+      </nav>
+
+      <!-- Engine Connection Status Badge -->
+      <div class="engine-status-card">
+        <div class="engine-status-row">
+          <span id="engine-indicator-dot" class="dot dot-amber"></span>
+          <strong id="engine-mode-label" data-i18n="browserAsrLabel">محرك المتصفح الصوتي</strong>
+        </div>
+        <p id="engine-mode-desc" class="engine-desc" data-i18n="browserAsrDesc">
+          يعمل محلياً بدون خادم. اربط خادم Whisper ASR من الإعدادات لدقة قرآنية فائقة.
+        </p>
+      </div>
+
+      <!-- PWA Install Button -->
+      <button id="install-pwa-btn" class="btn btn-emerald-outline full-width hidden">
+        📲 <span data-i18n="installApp">تثبيت التطبيق على الجهاز</span>
+      </button>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open Menu">☰</button>
+          <div class="surah-selector-group">
+            <select id="surah-select" class="select-control" aria-label="Select Surah"></select>
+            <button id="quick-index-btn" class="btn btn-sm btn-glass" data-i18n="allSurahsBtn">114 سورة</button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Memorization Hide Toggle -->
+          <label class="toggle-chip" title="إخفاء الآيات لاختبار الحفظ">
+            <input type="checkbox" id="memorization-mode-toggle" />
+            <span class="toggle-slider"></span>
+            <span class="toggle-text" data-i18n="hideVerses">إخفاء للحفظ</span>
+          </label>
+
+          <!-- Language Switcher -->
+          <select id="language-select" class="select-control select-compact" aria-label="Language">
+            <option value="ar">العربية</option>
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- View 1: Live Mushaf & Recitation Workspace -->
+      <section id="view-mushaf" class="workspace-view active">
+        <!-- Surah Header Banner -->
+        <div class="surah-banner">
+          <div class="surah-banner-meta">
+            <span id="surah-revelation-badge" class="badge">مكية</span>
+            <span id="surah-ayah-count" class="badge badge-muted">7 آيات</span>
+          </div>
+          <h2 id="surah-title-arabic" class="surah-arabic-heading">سُورَةُ ٱلْفَاتِحَةِ</h2>
+          <p id="surah-subtitle-intl" class="surah-intl-heading">Al-Faatiha • The Opening</p>
+          <div id="bismillah-header" class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
+        </div>
+
+        <!-- Reference Reciter Audio Bar -->
+        <div class="reciter-toolbar">
+          <div class="reciter-select-wrap">
+            <span class="reciter-label" data-i18n="referenceReciter">القارئ المرجعي:</span>
+            <select id="reciter-select" class="select-control select-compact">
+              <option value="ar.alafasy">مشاري راشد العفاسي</option>
+              <option value="ar.husary">محمود خليل الحصري (المعلم)</option>
+              <option value="ar.minshawi">محمد صديق المنشاوي</option>
+            </select>
+          </div>
+          <div class="reciter-controls">
+            <button id="play-reference-btn" class="btn btn-sm btn-glass">
+              🔊 <span data-i18n="listenVerse">استماع للآية الحالية</span>
+            </button>
+            <button id="play-user-recording-btn" class="btn btn-sm btn-glass hidden">
+              🎧 <span data-i18n="playMyRecitation">سماع تسجيلي</span>
+            </button>
+          </div>
+          <audio id="reference-audio-player" preload="none"></audio>
+          <audio id="user-audio-player" preload="none"></audio>
+        </div>
+
+        <!-- Honest Notice Banner -->
+        <div class="info-notice">
+          <span>ℹ️</span>
+          <p data-i18n="honestDisclaimer">
+            التحقق يتم على مستوى تطابق الكلمات القرآنية ومخارج الحروف الأساسية. لا يدّعي النظام تقييم أحكام التجويد التفصيلية (كالمدود والغنة) دون نموذج صوتي متخصص.
+          </p>
+        </div>
+
+        <!-- Mushaf Canvas -->
+        <div id="mushaf-container" class="mushaf-card">
+          <div id="mushaf-loading" class="loading-state">
+            <div class="spinner"></div>
+            <p data-i18n="loadingQuran">جاري تحميل النص القرآني العثماني الموثق...</p>
+          </div>
+          <div id="verses-flow" class="verses-flow" dir="rtl"></div>
+        </div>
+
+        <!-- Live Recognition & Transcript Telemetry Bar -->
+        <div class="telemetry-panel">
+          <div class="telemetry-header">
+            <span class="telemetry-title" data-i18n="liveTranscriptTitle">البث الصوتي المباشر والتعرف اللحظي:</span>
+            <div class="legend">
+              <span class="legend-item"><i class="swatch green"></i> <span data-i18n="legendMatch">صحيح</span></span>
+              <span class="legend-item"><i class="swatch yellow"></i> <span data-i18n="legendUncertain">غير مؤكد</span></span>
+              <span class="legend-item"><i class="swatch red"></i> <span data-i18n="legendMismatch">خطأ / اختلاف</span></span>
+            </div>
+          </div>
+          <div id="live-transcript-box" class="transcript-box" dir="rtl">
+            <span class="placeholder-text" data-i18n="micPrompt">اضغط على زر الميكروفون بالأسفل وابدأ التلاوة...</span>
+          </div>
+          <div id="hesitation-helper" class="hesitation-bar hidden">
+            <span data-i18n="hesitationPrompt">توقفت عند الكلمة التالية؟</span>
+            <button id="reveal-next-word-btn" class="btn btn-sm btn-amber" data-i18n="hintNextWord">أظهر الكلمة التالية</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Revision & Memorization Sessions -->
+      <section id="view-revision" class="workspace-view hidden">
+        <div class="section-card">
+          <h2 data-i18n="revisionHeading">جلسات المراجعة الذكية وتتبع الحفظ</h2>
+          <p class="muted-text" data-i18n="revisionSubheading">
+            اختر نطاق المراجعة لاختبار حفظك مع إخفاء النص التلقائي وكشف الكلمات عند التلاوة الصحيحة.
+          </p>
+
+          <div class="revision-controls">
+            <div class="form-group">
+              <label data-i18n="selectSurahRevision">السورة المستهدفة:</label>
+              <select id="revision-surah-select" class="select-control"></select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="fromAyah">من الآية:</label>
+              <input type="number" id="revision-start-ayah" class="input-control" min="1" value="1" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="toAyah">إلى الآية:</label>
+              <input type="number" id="revision-end-ayah" class="input-control" min="1" value="7" />
+            </div>
+            <button id="start-revision-session-btn" class="btn btn-primary" data-i18n="startRevisionBtn">
+              بدء جلسة الحفظ الآن
+            </button>
+          </div>
+
+          <div class="progress-history-panel">
+            <h3 data-i18n="memorizedSurahsTitle">سجل التقدم في السور</h3>
+            <div id="surah-progress-list" class="progress-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Floating Recitation Dock -->
+      <div class="recitation-dock">
+        <canvas id="audio-visualizer" width="260" height="44" aria-label="Audio Waveform"></canvas>
+
+        <div class="dock-actions">
+          <button id="prev-ayah-btn" class="icon-btn" title="الآية السابقة" aria-label="Previous Verse">⏮</button>
+
+          <button id="mic-toggle-btn" class="mic-btn" aria-label="Start or Stop Recitation">
+            <span class="mic-pulse"></span>
+            <span id="mic-icon">🎙️</span>
+            <span id="mic-btn-label" data-i18n="startReciting">ابدأ التلاوة</span>
+          </button>
+
+          <button id="next-ayah-btn" class="icon-btn" title="الآية التالية" aria-label="Next Verse">⏭</button>
+          <button id="reset-surah-progress-btn" class="icon-btn" title="إعادة ضبط التظليل" aria-label="Reset">↻</button>
+        </div>
+
+        <div id="mic-status-text" class="mic-status" data-i18n="micReady">الميكروفون جاهز</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal 1: 114 Surahs Index -->
+  <div id="surah-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="surah-modal"></div>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 data-i18n="surahIndexTitle">فهرس سور القرآن الكريم (114 سورة)</h3>
+        <button class="icon-btn" data-close-modal="surah-modal">✕</button>
+      </div>
+      <div class="modal-search-bar">
+        <input type="text" id="surah-search-input" class="input-control" placeholder="ابحث باسم السورة أو رقمها (مثلاً: البقرة، الكهف، 36)..." />
+        <div class="filter-pills">
+          <button class="pill active" data-revelation="all" data-i18n="filterAll">الكل (114)</button>
+          <button class="pill" data-revelation="Meccan" data-i18n="filterMeccan">مكية</button>
+          <button class="pill" data-revelation="Medinan" data-i18n="filterMedinan">مدنية</button>
+        </div>
+      </div>
+      <div id="surah-grid" class="surah-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: AI Engine & Backend Configuration -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="settings-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="aiEngineSettingsTitle">إعدادات محرك التعرف الصوتي (AI ASR)</h3>
+        <button class="icon-btn" data-close-modal="settings-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text" data-i18n="apiSecurityNote">
+          لحماية مفاتيح API الخاصة بك عند النشر على GitHub Pages، يتم إرسال الصوت إلى خادمك الوسيط (Backend Proxy) الذي يتصل بنموذج Whisper القرآني.
+        </p>
+        <div class="form-group">
+          <label data-i18n="recognitionModeLabel">وضع التعرف الصوتي:</label>
+          <select id="asr-provider-select" class="select-control full-width">
+            <option value="hybrid">تلقائي (خادم Whisper إن توفر، وإلا المتصفح)</option>
+            <option value="backend">خادم Whisper AI الخارجي (دقة عالية)</option>
+            <option value="browser">محرك المتصفح المدمج (Web Speech API)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="backendEndpointLabel">رابط خادم التلاوة (Backend API URL):</label>
+          <input type="url" id="backend-url-input" class="input-control" placeholder="http://localhost:8787/api/transcribe" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="fuzzyThresholdLabel">حساسية مطابقة الكلمات (Phonetic Tolerance):</label>
+          <input type="range" id="match-threshold-input" min="0.55" max="0.90" step="0.05" value="0.70" />
+          <span id="threshold-value-display" class="badge">70%</span>
+        </div>
+        <button id="save-settings-btn" class="btn btn-primary full-width" data-i18n="saveSettingsBtn">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: User Authentication (Local + Firebase Ready) -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="auth-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="accountTitle">حساب القارئ وحفظ التقدم</h3>
+        <button class="icon-btn" data-close-modal="auth-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="auth-form" class="stack-form">
+          <div class="form-group">
+            <label data-i18n="nameLabel">الاسم الكامل:</label>
+            <input type="text" id="auth-name" class="input-control" required placeholder="أحمد محمد" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="emailLabel">البريد الإلكتروني:</label>
+            <input type="email" id="auth-email" class="input-control" required placeholder="reader@example.com" />
+          </div>
+          <button type="submit" class="btn btn-primary full-width" data-i18n="continueAccountBtn">متابعة وحفظ الإحصائيات</button>
+        </form>
+        <button id="logout-btn" class="btn btn-outline full-width hidden" style="margin-top: 10px;" data-i18n="logoutBtn">
+          تسجيل الخروج
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
