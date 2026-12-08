@@ -1269,14 +1269,17 @@
   // =========================================================================
   async function init() // =========================================================================
   // AUTHENTICATION MODULE (FIREBASE GOOGLE, EMAIL/PASSWORD, MICROSOFT)
-  // =========================================================================
-  const FIREBASE_CONFIG = {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    appId: ''
-  };
+  // =======================================================================
 
+ const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCtqAFq7MtrTX9K7G8nDQltDlrTsX7W_7o",
+    authDomain: "tartil-ai-29798.firebaseapp.com",
+    projectId: "tartil-ai-29798",
+    storageBucket: "tartil-ai-29798.firebasestorage.app",
+    messagingSenderId: "633720309212",
+    appId: "1:633720309212:web:67e020ca2313380eb7fb19",
+    measurementId: "G-DZ9RJ1GERF"
+  }; 
   let authMode = 'signin'; // 'signin' | 'signup'
   let firebaseAuthInstance = null;
   let firebaseSdkPromise = null;
